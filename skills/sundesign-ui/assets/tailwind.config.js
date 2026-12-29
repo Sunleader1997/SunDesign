@@ -1,22 +1,22 @@
-/**
- * SunDesign — Tailwind CSS 预设
- * 亮色 · 单色 · 直角 · 卡片 · 底部阴影
- *
- * 用法（Tailwind v3）：
- *   // tailwind.config.js
- *   module.exports = {
- *     presets: [require('./tailwind.config.js')],
- *     content: ['./src/**/*.{html,js,ts,jsx,tsx}'],
- *   }
- *
- * 用法（Tailwind v4）：直接把下面 CSS 变量搬进 @theme { ... }
- *   @import "tailwindcss";
- *   @theme {
- *     --color-ink-1: #09090b;
- *     --radius-*: initial; --radius: 0px;
- *     --shadow-card: ...;
- *   }
- */
+// SunDesign — Tailwind CSS 预设
+// 亮色 · 单色 · 直角 · 卡片 · 底部阴影
+//
+// 用法（Tailwind v3）：
+//   // tailwind.config.js
+//   module.exports = {
+//     presets: [require('./tailwind.config.js')],
+//     content: ['./src/**/*.{html,js,ts,jsx,tsx}'],
+//   }
+//
+// 用法（Tailwind v4）：直接把下面 CSS 变量搬进 @theme { ... }
+//   @import "tailwindcss";
+//   @theme {
+//     --color-ink-1: #09090b;
+//     --radius-*: initial; --radius: 0px;
+//     --shadow-card: ...;
+//   }
+//
+// 注意：本文件顶部注释必须用 // 行注释 —— 块注释遇到 glob 里的 */ 会提前闭合。
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {

@@ -23,21 +23,38 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `ui-style.css` | 设计令牌 + 组件类（独立可用，无需构建） |
-| `ui-motion.js` | 动效与交互行为（增长动效 / 列表切换 / 弹窗，可独立引用） |
-| `tailwind.config.js` | Tailwind 预设（v3 `presets` 引入；v4 按注释搬进 `@theme`） |
-| `index.html` | 样式参考演示页（浏览器直接打开） |
+| `skills/sundesign-ui/assets/ui-style.css` | 设计令牌 + 组件类（独立可用，无需构建） |
+| `skills/sundesign-ui/assets/ui-motion.js` | 动效与交互行为（增长动效 / 列表切换 / 弹窗，可独立引用） |
+| `skills/sundesign-ui/assets/tailwind.config.js` | Tailwind 预设（v3 `presets` 引入；v4 按注释搬进 `@theme`） |
+| `skills/sundesign-ui/demo/index.html` | 样式参考演示页（浏览器直接打开） |
+| `skills/sundesign-ui/SKILL.md` + `driver.sh` | Agent Skill：设计规范 + 截图驱动 |
+
+## 作为 Skill 安装（npx skill）
+
+整套设计规范打包为 Agent Skill，可直接装进你的项目：
+
+```bash
+SKILL_BASE_URL=https://github.com/Sunleader1997/SunDesign/tree/main \
+  npx skill skills/sundesign-ui
+```
+
+安装到 `.codebuddy/skills/sundesign-ui/`（含 SKILL.md 设计规范、driver.sh 截图驱动、
+assets 样式资产、demo 活演示，自包含）。在 Claude Code 中克隆本仓库即可通过
+`.claude/skills/sundesign-ui` 自动发现。
 
 ## 快速开始
 
 ```bash
 # 直接看效果
-open index.html
+open skills/sundesign-ui/demo/index.html
+
+# 截图验证（无头）
+bash skills/sundesign-ui/driver.sh shot /tmp/sundesign-shot.png
 
 # Tailwind 项目接入
 # tailwind.config.js
 module.exports = {
-  presets: [require('./tailwind.config.js')],
+  presets: [require('./skills/sundesign-ui/assets/tailwind.config.js')],
   content: ['./src/**/*.{html,js,ts,jsx,tsx}'],
 }
 ```
