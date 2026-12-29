@@ -7,6 +7,11 @@
 基于 Tailwind 思路的前端 UI 样式参考。作为今后所有前端界面的视觉基准：
 **只做亮色、莫兰迪配色、直角、卡片化、底部阴影分区、三级文字、hover 显隐、丝滑过渡。**
 
+## 在线演示
+
+**https://sunleader1997.github.io/SunDesign/** —— GitHub Pages 自动部署
+（由 `.github/workflows/pages.yml` 从 `skills/sundesign-ui/demo/` 构建，push main 即更新）。
+
 ## 效果一览
 
 ![概览 · 色彩与文字层级](docs/overview.png)
