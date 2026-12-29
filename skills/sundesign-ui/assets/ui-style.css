@@ -8,30 +8,30 @@
    1. 设计令牌 Design Tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* 表面（单色灰阶，只做亮色） */
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --surface-3: #e9e9eb;
-  --line: #e6e6e8;
-  --line-strong: #d4d4d8;
+  /* 表面（莫兰迪灰调：暖调陶土灰，只做亮色） */
+  --bg: #f1ede8;
+  --surface: #fbf9f6;
+  --surface-2: #ece7e1;
+  --surface-3: #e2dcd4;
+  --line: #e4ded6;
+  --line-strong: #d3cabf;
 
-  /* 墨色（同一条灰阶轴，色彩单调） */
-  --ink-1: #09090b; /* 重点：加粗黑体 */
-  --ink-2: #6b6b74; /* 次要：浅色辅助 */
-  --ink-3: #a1a1aa; /* 可忽略：默认几乎不出现 */
-  --block: #131316; /* 深色块 / active 背景 */
-  --block-2: #232328;
-  --on-block: #fafafa;
+  /* 墨色（同一条暖灰轴，降饱和不刺眼） */
+  --ink-1: #4a453e; /* 重点：加粗暖灰，不再用纯黑 */
+  --ink-2: #7e756a; /* 次要：浅色辅助 */
+  --ink-3: #a99f92; /* 可忽略：默认几乎不出现 */
+  --block: #5e6d78; /* 主色块 / active 背景：莫兰迪雾蓝 */
+  --block-2: #6c7b86;
+  --on-block: #faf7f2;
 
   /* 形状：一律直角 */
   --radius: 0px;
 
-  /* 阴影：只往下打，用底部阴影区分区域 */
-  --shadow-card: 0 1px 0 rgba(9, 9, 11, 0.03), 0 18px 32px -22px rgba(9, 9, 11, 0.22);
-  --shadow-card-hover: 0 1px 0 rgba(9, 9, 11, 0.05), 0 22px 40px -22px rgba(9, 9, 11, 0.28);
-  --shadow-pop: 0 1px 0 rgba(9, 9, 11, 0.04), 0 26px 52px -18px rgba(9, 9, 11, 0.3);
-  --shadow-block: 0 14px 28px -16px rgba(9, 9, 11, 0.35);
+  /* 阴影：只往下打，用底部阴影区分区域（暖灰投影，不用纯黑） */
+  --shadow-card: 0 1px 0 rgba(74, 69, 62, 0.05), 0 18px 32px -22px rgba(74, 69, 62, 0.22);
+  --shadow-card-hover: 0 1px 0 rgba(74, 69, 62, 0.07), 0 22px 40px -22px rgba(74, 69, 62, 0.28);
+  --shadow-pop: 0 1px 0 rgba(74, 69, 62, 0.06), 0 26px 52px -18px rgba(74, 69, 62, 0.3);
+  --shadow-block: 0 14px 28px -16px rgba(94, 109, 120, 0.4);
 
   /* 动效：统一丝滑过渡，禁止闪现 */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -44,19 +44,19 @@
   --dur-grow: 700ms;
   --dur-count: 900ms;
 
-  /* 严重信息语义色 —— 全系统唯一的彩色例外：
-     仅用于错误 / 警告等严重信息的高亮警示，其余场景一律灰阶 */
-  --danger: #dc2626;
-  --danger-bg: #fef2f2;
-  --danger-line: #fca5a5;
-  --danger-hover: #b91c1c;
-  --warn: #d97706;
-  --warn-bg: #fffbeb;
-  --warn-line: #fcd34d;
-  --warn-hover: #b45309;
+  /* 严重信息语义色 —— 保留的彩色例外（莫兰迪化：砖红 / 赭黄）：
+     仅用于错误 / 警告等严重信息的高亮警示，其余场景一律莫兰迪灰调 */
+  --danger: #ac635c;
+  --danger-bg: #f1e3df;
+  --danger-line: #dcb8b1;
+  --danger-hover: #93524c;
+  --warn: #9a7640;
+  --warn-bg: #f0e8d7;
+  --warn-line: #dfcba1;
+  --warn-hover: #825f31;
 
   /* 相机边缘 */
-  --corner: #131316;
+  --corner: #5e6d78;
   --corner-w: 12px;
   --corner-t: 1.5px;
 
@@ -330,10 +330,10 @@ body {
   color: var(--on-block);
 }
 .list-item.is-active .t-sub {
-  color: rgba(250, 250, 250, 0.62);
+  color: rgba(250, 247, 242, 0.66);
 }
 .list-item.is-active .t-muted {
-  color: rgba(250, 250, 250, 0.4);
+  color: rgba(250, 247, 242, 0.44);
 }
 .list-item + .list-item {
   border-top: 1px solid var(--line);
@@ -506,7 +506,7 @@ body {
 .input:focus {
   outline: none;
   border-color: var(--block);
-  box-shadow: 0 0 0 2px rgba(19, 19, 22, 0.12);
+  box-shadow: 0 0 0 2px rgba(94, 109, 120, 0.18);
 }
 .input::placeholder { color: var(--ink-3); }
 
@@ -526,8 +526,8 @@ body {
   background-color: var(--block);
   color: var(--on-block);
 }
-.panel-dark .t-sub { color: rgba(250, 250, 250, 0.62); }
-.panel-dark .t-muted { color: rgba(250, 250, 250, 0.4); }
+.panel-dark .t-sub { color: rgba(250, 247, 242, 0.66); }
+.panel-dark .t-muted { color: rgba(250, 247, 242, 0.44); }
 .panel-dark .t-lead { color: inherit; } /* t-lead 自带近黑色，深色底上需反白 */
 
 /* 进度条：出现时从 0 生长到目标宽度，先加速、后减速 */
@@ -569,7 +569,7 @@ body {
 .btn-danger {
   background-color: var(--danger);
   color: #ffffff;
-  box-shadow: 0 14px 28px -16px rgba(220, 38, 38, 0.45);
+  box-shadow: 0 14px 28px -16px rgba(172, 99, 92, 0.4);
 }
 .btn-danger:hover {
   background-color: var(--danger-hover);
@@ -641,7 +641,7 @@ body {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background-color: rgba(9, 9, 11, 0.45);
+  background-color: rgba(74, 69, 62, 0.42);
   opacity: 0;
   transition: opacity var(--dur-mid) var(--ease);
 }

@@ -1,11 +1,11 @@
 ---
 name: sundesign-ui
-description: SunDesign UI 设计规范（亮色/单色/直角/卡片/三级文字/hover显隐/丝滑过渡）。按此规范构建或改造前端界面、套用组件与动效规则、引入设计令牌，以及用 driver.sh 截图预览验证样式。当用户提到 SunDesign、UI 设计规范/风格/样式规范、按规范做界面、截图预览此设计系统时使用。
+description: SunDesign UI 设计规范（亮色/莫兰迪/直角/卡片/三级文字/hover显隐/丝滑过渡）。按此规范构建或改造前端界面、套用组件与动效规则、引入设计令牌，以及用 driver.sh 截图预览验证样式。当用户提到 SunDesign、UI 设计规范/风格/样式规范、按规范做界面、截图预览此设计系统时使用。
 ---
 
 # SunDesign UI
 
-SunDesign 是「单色功能主义」UI 规范：亮色、零饱和灰阶、直角、卡片化、底部阴影分区、
+SunDesign 是「莫兰迪功能主义」UI 规范：亮色、莫兰迪暖灰、直角、卡片化、底部阴影分区、
 三级文字、hover 显隐、语义色仅限错误/警告。本 skill 自带完整样式资产与截图驱动 ——
 **驱动入口是 `skills/sundesign-ui/driver.sh`**（无头浏览器截图），设计资产在
 `skills/sundesign-ui/assets/`，活演示在 `skills/sundesign-ui/demo/index.html`。
@@ -53,11 +53,11 @@ bash skills/sundesign-ui/driver.sh page path/to/your-page.html /tmp/your-page.pn
 完整令牌与组件类在 `assets/ui-style.css`（CSS 变量 + 类，Tailwind 无关可直接用）；
 行为层在 `assets/ui-motion.js`。新建界面按以下规则，细节以 demo 为活参照。
 
-**色彩**：一条近中性灰阶轴（`--bg #fafafa` → `--ink-1 #09090b`），只做亮色。
-彩色仅两个例外：`--danger #dc2626` / `--warn #d97706`，只染错误/警告等严重信息
+**色彩**：一条莫兰迪暖灰轴（`--bg #f1ede8` → `--ink-1 #4a453e`），只做亮色。
+彩色仅两个例外：`--danger #ac635c` / `--warn #9a7640`，只染错误/警告等严重信息
 （文字、图标、徽标、浅底 `--danger-bg/--warn-bg`、危险按钮），禁止用于导航/标题/装饰。
 
-**文字三级**：`.t-lead`（700 加粗黑体 + 近黑，重点，引导视线）→ `.t-sub`（400 浅灰，辅助）
+**文字三级**：`.t-lead`（700 加粗黑体 + 暖深灰，重点，引导视线）→ `.t-sub`（400 浅灰，辅助）
 → `.t-ghost`（默认 `opacity:0`，仅 `.group` 容器 hover/focus-within 时淡入，隐藏时
 `visibility` 延迟 180ms，禁止闪现）。字号仅 6 档：11 / 12 / 13.5 / 16 / 20 / 26。
 

@@ -11,7 +11,7 @@
 // 用法（Tailwind v4）：直接把下面 CSS 变量搬进 @theme { ... }
 //   @import "tailwindcss";
 //   @theme {
-//     --color-ink-1: #09090b;
+//     --color-ink-1: #4a453e;
 //     --radius-*: initial; --radius: 0px;
 //     --shadow-card: ...;
 //   }
@@ -36,47 +36,47 @@ module.exports = {
 
     extend: {
       colors: {
-        bg: '#fafafa',
+        bg: '#f1ede8',
         surface: {
-          DEFAULT: '#ffffff',
-          2: '#f4f4f5',
-          3: '#e9e9eb',
+          DEFAULT: '#fbf9f6',
+          2: '#ece7e1',
+          3: '#e2dcd4',
         },
         line: {
-          DEFAULT: '#e6e6e8',
-          strong: '#d4d4d8',
+          DEFAULT: '#e4ded6',
+          strong: '#d3cabf',
         },
         ink: {
-          1: '#09090b', // 重点：加粗黑体
-          2: '#6b6b74', // 次要：浅色辅助
-          3: '#a1a1aa', // 可忽略：hover 才显现
+          1: '#4a453e', // 重点：加粗黑体
+          2: '#7e756a', // 次要：浅色辅助
+          3: '#a99f92', // 可忽略：hover 才显现
         },
         block: {
-          DEFAULT: '#131316', // 深色块 / active
-          2: '#232328',
-          on: '#fafafa',
+          DEFAULT: '#5e6d78', // 深色块 / active
+          2: '#6c7b86',
+          on: '#f1ede8',
         },
         // 严重信息语义色（唯一彩色例外：错误 / 警告）
         danger: {
-          DEFAULT: '#dc2626',
-          bg: '#fef2f2',
-          line: '#fca5a5',
-          hover: '#b91c1c',
+          DEFAULT: '#ac635c',
+          bg: '#f1e3df',
+          line: '#dcb8b1',
+          hover: '#93524c',
         },
         warn: {
-          DEFAULT: '#d97706',
-          bg: '#fffbeb',
-          line: '#fcd34d',
-          hover: '#b45309',
+          DEFAULT: '#9a7640',
+          bg: '#f0e8d7',
+          line: '#dfcba1',
+          hover: '#825f31',
         },
       },
 
       boxShadow: {
         // 只往下打：底部阴影区分区域
-        card: '0 1px 0 rgba(9,9,11,0.03), 0 18px 32px -22px rgba(9,9,11,0.22)',
-        'card-hover': '0 1px 0 rgba(9,9,11,0.05), 0 22px 40px -22px rgba(9,9,11,0.28)',
-        pop: '0 1px 0 rgba(9,9,11,0.04), 0 26px 52px -18px rgba(9,9,11,0.3)',
-        block: '0 14px 28px -16px rgba(9,9,11,0.35)',
+        card: '0 1px 0 rgba(74,69,62,0.05), 0 18px 32px -22px rgba(74,69,62,0.22)',
+        'card-hover': '0 1px 0 rgba(74,69,62,0.07), 0 22px 40px -22px rgba(74,69,62,0.28)',
+        pop: '0 1px 0 rgba(74,69,62,0.06), 0 26px 52px -18px rgba(74,69,62,0.3)',
+        block: '0 14px 28px -16px rgba(94,109,120,0.4)',
         none: 'none',
       },
 
@@ -163,9 +163,9 @@ module.exports = {
     // 自定义组件类：与 ui-style.css 保持同一套语义
     function ({ addComponents, addUtilities }) {
       addComponents({
-        '.t-lead': { color: '#09090b', fontWeight: '700', letterSpacing: '-0.012em' },
-        '.t-sub': { color: '#6b6b74', fontWeight: '400' },
-        '.t-muted': { color: '#a1a1aa', fontWeight: '400' },
+        '.t-lead': { color: '#4a453e', fontWeight: '700', letterSpacing: '-0.012em' },
+        '.t-sub': { color: '#7e756a', fontWeight: '400' },
+        '.t-muted': { color: '#a99f92', fontWeight: '400' },
         '.t-ghost': {
           opacity: '0',
           visibility: 'hidden',
@@ -177,9 +177,9 @@ module.exports = {
           transition: 'opacity 180ms cubic-bezier(0.4,0,0.2,1), visibility 0s linear 0s',
         },
         '.card': {
-          background: '#ffffff',
+          background: '#fbf9f6',
           boxShadow:
-            '0 1px 0 rgba(9,9,11,0.03), 0 18px 32px -22px rgba(9,9,11,0.22)',
+            '0 1px 0 rgba(74,69,62,0.05), 0 18px 32px -22px rgba(74,69,62,0.22)',
           borderRadius: '0px',
         },
         '.head-block': {
@@ -187,7 +187,7 @@ module.exports = {
           width: '0.6em',
           height: '2em', // 高度 = 2 倍相邻文字字高
           fontSize: '13.5px',
-          background: '#131316',
+          background: '#5e6d78',
           flexShrink: '0',
         },
         '.head-block-sm': {
@@ -195,15 +195,15 @@ module.exports = {
           width: '0.5em',
           height: '1em',
           fontSize: '12px',
-          background: '#131316',
+          background: '#5e6d78',
           flexShrink: '0',
         },
         '.list-item.is-active': {
-          background: '#131316',
-          color: '#fafafa',
+          background: '#5e6d78',
+          color: '#faf7f2',
         },
         '.list-item.is-active:hover': {
-          background: '#232328',
+          background: '#6c7b86',
         },
       });
 
@@ -235,9 +235,9 @@ module.exports = {
       });
 
       addUtilities({
-        '.cam-frame': corner('#131316', '12px', '1.5px'),
-        '.cam-frame-light': corner('#fafafa', '12px', '1.5px'),
-        '.cam-frame-strong': corner('#131316', '16px', '2px'),
+        '.cam-frame': corner('#5e6d78', '12px', '1.5px'),
+        '.cam-frame-light': corner('#faf7f2', '12px', '1.5px'),
+        '.cam-frame-strong': corner('#5e6d78', '16px', '2px'),
       });
     },
   ],
