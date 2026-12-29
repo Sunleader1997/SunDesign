@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SunDesign · 样式参考</title>
+<link rel="stylesheet" href="ui-style.css" />
+<style>
+  /* 页面骨架（仅演示页使用，不属于设计系统本体） */
+  .page { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }
+  .hero {
+    padding: 36px 28px 32px;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .hero-title { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink-1); }
+  .hero-sub { margin: 10px 0 0; max-width: 52ch; color: var(--ink-2); font-size: 13.5px; }
+  .swatch {
+    height: 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .swatch-chip { height: 34px; margin-bottom: 8px; }
+  .doc-note {
+    border-left: 3px solid var(--block);
+    padding: 10px 14px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .doc-note b { color: var(--ink-1); font-weight: 700; }
+  .demo-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
+  .stack-demo > * + * { margin-top: 10px; }
+  .hr { height: 1px; background: var(--line); margin: 22px 0; border: 0; }
+  .kicker {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .sample-line { padding: 8px 0; }
+  .nest {
+    margin-top: 12px;
+    padding: 18px 16px;
+    background-color: var(--surface-2); /* 用 background-color，避免重置 cam-frame 的四角纹理 */
+  }
+  .nest-label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
+    color: var(--ink-3); text-transform: uppercase;
+  }
+  .icon-btn {
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; cursor: pointer;
+    color: var(--ink-2); font-size: 13px;
+  }
+  .icon-btn:hover { background: var(--surface-3); color: var(--ink-1); }
+  .dot { width: 6px; height: 6px; background: var(--ink-3); flex: 0 0 auto; }
+  .dot-on { background: var(--block); }
+  .metric { padding: 14px 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .metric + .metric { box-shadow: var(--shadow-card); }
+  /* .bar / .bar > i 由 ui-style.css 提供（含生长过渡） */
+  .app-shell {
+    display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: stretch;
+  }
+  .tab-panels { position: relative; min-height: 168px; }
+  .tab-panels .fade-swap { position: absolute; inset: 0; padding: 14px 16px; }
+  .tab-panels .fade-swap.is-visible { position: relative; }
+  @media (max-width: 880px) {
+    .demo-grid, .app-shell, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ══════════════════ HERO ══════════════════ -->
+  <header class="hero group">
+    <div class="cluster" style="gap:14px;">
+      <span class="head-block" style="font-size:11px;"></span>
+      <span class="kicker">SUNDESIGN · UI STYLE REFERENCE</span>
+      <span class="t-ghost cluster" style="gap:4px;">
+        <button class="btn btn-ghost" type="button">复制变量</button>
+        <button class="btn btn-line" type="button">导出配置</button>
+      </span>
+    </div>
+    <h1 class="hero-title" style="margin-top:18px;">亮色 · 直角 · 卡片<br />单色 UI 样式参考</h1>
+    <p class="hero-sub t-sub">
+      基于 Tailwind 思路的一套前端视觉基准：色彩单调、直角、卡片化，用底部阴影划分区域；
+      文字按「重点 / 次要 / 可忽略」三级规划视线；状态切换一律丝滑过渡，禁止闪现。
+    </p>
+    <div class="cluster" style="margin-top:20px;gap:8px;">
+      <span class="chip chip-dark">Light only</span>
+      <span class="chip">Monochrome</span>
+      <span class="chip">Radius 0</span>
+      <span class="chip">Bottom shadow</span>
+      <span class="chip">Hover reveal</span>
+    </div>
+  </header>
+
+  <!-- ══════════════════ 1 · 色彩 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">1 · 色彩</h2>
+      <p class="t-sub t-sm" style="margin:0;">单色灰阶一条轴，无彩色装饰色。深色仅用于「块 / active / 强调」。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="grid-3">
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#fafafa;border:1px solid var(--line);"></div>
+        <div class="t-lead t-sm">--bg · #fafafa</div>
+        <div class="t-sub t-xs">页面底色</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#ffffff;border:1px solid var(--line);"></div>
+        <div class="t-lead t-sm">--surface · #ffffff</div>
+        <div class="t-sub t-xs">卡片表面</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#f4f4f5;"></div>
+        <div class="t-lead t-sm">--surface-2 · #f4f4f5</div>
+        <div class="t-sub t-xs">悬浮底 / 次级面</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#131316;"></div>
+        <div class="t-lead t-sm">--block · #131316</div>
+        <div class="t-sub t-xs">深色块 · active 背景</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#09090b;"></div>
+        <div class="t-lead t-sm">--ink-1 · #09090b</div>
+        <div class="t-sub t-xs">重点文字（加粗黑体）</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:linear-gradient(90deg,#6b6b74 0 50%,#a1a1aa 50% 100%);"></div>
+        <div class="t-lead t-sm">--ink-2 / --ink-3</div>
+        <div class="t-sub t-xs">#6b6b74 次要 · #a1a1aa 可忽略</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:linear-gradient(90deg,#dc2626 0 50%,#fef2f2 50% 100%);"></div>
+        <div class="t-lead t-sm">--danger / --danger-bg</div>
+        <div class="t-sub t-xs">错误 · 严重信息专用（§10）</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:linear-gradient(90deg,#d97706 0 50%,#fffbeb 50% 100%);"></div>
+        <div class="t-lead t-sm">--warn / --warn-bg</div>
+        <div class="t-sub t-xs">警告 · 严重信息专用（§10）</div>
+      </div>
+    </div>
+
+    <div class="doc-note" style="margin-top:14px;">
+      <b>规则</b>：只做亮色。灰阶饱和度接近 0，彩色仅允许用于数据可视化与<b>严重信息警示（错误 / 警告）</b>两类场景，
+      且优先用深浅而非色相。语义色不用于装饰、导航或普通强调。
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 2 · 文字层级 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">2 · 文字层级</h2>
+      <p class="t-sub t-sm" style="margin:0;">三级视线规划：重点引导 → 次要辅助 → 可忽略（hover 显现）。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="demo-grid">
+      <div class="card group">
+        <div class="head">
+          <span class="head-block"></span>
+          <div class="head-title">
+            <div class="t-lead t-base">部署流水线 / production</div>
+            <div class="t-sub t-sm">构建 #1284 · 由 suny 触发 · 3 分钟前</div>
+          </div>
+          <div class="cluster t-ghost" style="margin-left:auto;gap:2px;">
+            <button class="icon-btn" type="button">···</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="sample-line">
+            <div class="kicker">L1 · 重点</div>
+            <div class="t-lead t-xl">成功率 <span class="num" data-count="98.6" data-decimals="1">98.6</span>%</div>
+            <div class="t-lead t-base" style="margin-top:2px;">平均耗时 4 分 12 秒</div>
+          </div>
+          <div class="sample-line">
+            <div class="kicker">L2 · 次要</div>
+            <div class="t-sub t-base">覆盖 12 个服务节点，缓存命中率稳定在 91% 以上。</div>
+            <div class="t-sub t-sm">数据保留 30 天，超期自动归档。</div>
+          </div>
+          <div class="sample-line">
+            <div class="kicker">L3 · 可忽略（hover 此卡片）</div>
+            <div class="t-ghost cluster" style="gap:8px;margin-top:4px;">
+              <button class="btn btn-line" type="button">查看详情</button>
+              <button class="btn btn-ghost" type="button">重新运行</button>
+              <span class="t-muted t-xs">ID · 9f3a-2e71</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-demo">
+        <div class="card" style="padding:16px;">
+          <div class="spread">
+            <div class="cluster" style="gap:10px;">
+              <span class="head-block"></span>
+              <div class="t-lead t-base">层级对照</div>
+            </div>
+            <span class="chip">hover 体验</span>
+          </div>
+          <div style="margin-top:14px;">
+            <div class="t-lead t-lg">重点内容 · 加粗黑体</div>
+            <div class="t-sub t-base">次要内容 · 浅色字体，辅助理解</div>
+            <div class="t-muted t-sm">可忽略内容 · 静止时近乎不可见</div>
+          </div>
+          <div class="doc-note" style="margin-top:14px;">
+            <b>实现要点</b>：L3 用 <span class="mono">opacity + visibility</span> 过渡，
+            隐藏时延迟 <span class="mono">visibility 0s linear 180ms</span>，
+            显示时立即可见 —— 保证淡入淡出丝滑，绝不闪现。
+          </div>
+        </div>
+
+        <div class="card group" style="padding:14px 16px;">
+          <div class="spread">
+            <div>
+              <div class="t-lead t-base">表格行内操作</div>
+              <div class="t-sub t-sm">次要操作仅在行 hover 时出现</div>
+            </div>
+            <div class="cluster t-ghost" style="gap:2px;">
+              <button class="icon-btn" type="button">编辑</button>
+              <button class="icon-btn" type="button">归档</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 3 · 卡片 / 阴影 / 头部深色块 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">3 · 卡片 · 底部阴影 · 头部深色块</h2>
+      <p class="t-sub t-sm" style="margin:0;">区域之间不用描边分隔，用「只往下打」的阴影分层。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="head">
+          <span class="head-block"></span>
+          <div class="head-title">
+            <div class="t-lead t-base">默认卡片</div>
+            <div class="t-sub t-sm">shadow-card</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="t-lead t-2xl"><span class="num" data-count="128">128</span></div>
+          <div class="t-sub t-sm">今日活跃项目</div>
+        </div>
+      </div>
+
+      <div class="card group">
+        <div class="head-rule"></div>
+        <div class="head" style="padding-top:14px;">
+          <div class="head-title">
+            <div class="t-lead t-base">通栏深色块</div>
+            <div class="t-sub t-sm">head-rule 变体</div>
+          </div>
+          <button class="btn btn-primary t-ghost" style="margin-left:auto;" type="button">新建</button>
+        </div>
+        <div class="card-body">
+          <div class="t-lead t-2xl"><span class="num" data-count="42">42</span></div>
+          <div class="t-sub t-sm">待处理任务</div>
+        </div>
+      </div>
+
+      <div class="card-pop">
+        <div class="head">
+          <span class="head-block"></span>
+          <div class="head-title">
+            <div class="t-lead t-base">浮层卡片</div>
+            <div class="t-sub t-sm">shadow-pop · 弹层/菜单</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="t-lead t-2xl"><span class="num" data-count="7">7</span></div>
+          <div class="t-sub t-sm">未读通知</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-note" style="margin-top:14px;">
+      <b>头部深色块</b>：组件标题左侧固定放纵向深色矩形
+      （<span class="mono">.head-block</span>），高度 2em（两倍相邻文字字高，约 27px），
+      宽度取 0.6em，作为视觉引导锚点把视线拉向标题；
+      需要更强锚点时改用通栏 <span class="mono">.head-rule</span>。两种变体同一灰阶，不引入彩色。
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 4 · 相机四角 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">4 · 相机四角 · 父子区域划分</h2>
+      <p class="t-sub t-sm" style="margin:0;">父组件内的子区域用直角取景框四角标记，不加边框、不加圆角。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <span class="head-block"></span>
+        <div class="head-title">
+          <div class="t-lead t-base">父组件 · 监控面板</div>
+          <div class="t-sub t-sm">内部区域通过 cam-frame 划分层级</div>
+        </div>
+        <div class="cluster t-ghost" style="margin-left:auto;gap:2px;">
+          <button class="icon-btn" type="button">刷新</button>
+          <button class="icon-btn" type="button">全屏</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="nest cam-frame">
+            <div class="nest-label">SUB REGION · A</div>
+            <div class="t-lead t-base" style="margin-top:6px;">请求速率</div>
+            <div class="t-lead t-xl" style="margin-top:2px;"><span class="num" data-count="2481" data-sep="1">2,481</span> <span class="t-sub t-sm" style="font-weight:400;">rpm</span></div>
+            <div class="bar" style="margin-top:12px;"><i data-value="62" style="width:62%;"></i></div>
+            <div class="t-sub t-sm" style="margin-top:8px;">较昨日 +4.2%</div>
+          </div>
+
+          <div class="nest cam-frame-strong">
+            <div class="nest-label">SUB REGION · B（strong）</div>
+            <div class="t-lead t-base" style="margin-top:6px;">错误率</div>
+            <div class="t-lead t-xl" style="margin-top:2px;"><span class="num" data-count="0.12" data-decimals="2">0.12</span><span class="t-sub t-sm" style="font-weight:400;">%</span></div>
+            <div class="bar" style="margin-top:12px;"><i data-value="12" style="width:12%;"></i></div>
+            <div class="t-sub t-sm" style="margin-top:8px;">阈值 1.00% 以下</div>
+          </div>
+        </div>
+
+        <!-- 深色子区域 + 浅色四角 -->
+        <div class="panel-dark cam-frame cam-frame-light" style="margin-top:12px;padding:18px 16px;">
+          <div class="cluster" style="gap:10px;">
+            <span class="head-block" style="background:#fafafa;"></span>
+            <div>
+              <div class="t-lead t-base">深色子区域 · 反白四角</div>
+              <div class="t-sub t-sm">深底上的 cam-frame-light</div>
+            </div>
+            <div class="cluster t-ghost" style="margin-left:auto;gap:2px;">
+              <button class="btn btn-ghost" type="button" style="color:rgba(250,250,250,.7);">展开</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-note" style="margin-top:14px;">
+      <b>用法</b>：当父组件内部需要再分区、又不想叠加边框时，在子区域四角加
+      <span class="mono">12×12px / 1.5px</span> 直角括号（<span class="mono">.cam-frame</span>）；
+      需要强调嵌套层级用 <span class="mono">.cam-frame-strong</span>，深色底用 <span class="mono">.cam-frame-light</span>。
+      四角是「取景」语义，只在真正需要划分视觉区域时使用，避免满屏框线。
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 5 · 列表状态 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">5 · 列表 · active / hover</h2>
+      <p class="t-sub t-sm" style="margin:0;">active = 深色背景；悬浮仍有反馈，两者都丝滑过渡。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="demo-grid">
+      <div class="card group">
+        <div class="head">
+          <span class="head-block"></span>
+          <div class="head-title">
+            <div class="t-lead t-base">项目</div>
+            <div class="t-sub t-sm">12 个条目 · 当前选中 1 项</div>
+          </div>
+          <span class="chip t-ghost" style="margin-left:auto;">筛选</span>
+        </div>
+        <div class="card-body" style="padding:10px 8px 12px;">
+          <div class="list" data-switch>
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="dot"></span>
+              <span class="t-lead t-base">design-system</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">2 小时前</span>
+              <span class="t-ghost mono" style="margin-left:10px;">v2.4.0</span>
+            </button>
+
+            <button class="list-item is-active group" type="button" aria-current="true">
+              <span class="item-mark"></span>
+              <span class="dot dot-on" style="background:var(--on-block);"></span>
+              <span class="t-lead t-base">sundesign</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">刚刚</span>
+              <span class="t-ghost mono" style="margin-left:10px;">editing</span>
+            </button>
+
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="dot"></span>
+              <span class="t-lead t-base">docs-site</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">昨天</span>
+              <span class="t-ghost mono" style="margin-left:10px;">v1.0.3</span>
+            </button>
+
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="dot"></span>
+              <span class="t-lead t-base">edge-proxy</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">3 天前</span>
+              <span class="t-ghost mono" style="margin-left:10px;">v0.9.1</span>
+            </button>
+
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="dot"></span>
+              <span class="t-lead t-base">auth-gateway</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">上周</span>
+              <span class="t-ghost mono" style="margin-left:10px;">v3.1.0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-demo">
+        <div class="card">
+          <div class="head">
+            <span class="head-block"></span>
+            <div class="head-title">
+              <div class="t-lead t-base">数据行 · hover 显现操作</div>
+              <div class="t-sub t-sm">静止时界面保持干净</div>
+            </div>
+          </div>
+          <div class="card-body" style="padding:8px 0 10px;">
+            <div class="row group">
+              <span class="dot dot-on"></span>
+              <div>
+                <div class="t-lead t-sm">api-gateway.log</div>
+                <div class="t-sub t-xs">14.2 MB · 保留 7 天</div>
+              </div>
+              <div class="row-actions cluster t-ghost" style="gap:2px;">
+                <button class="icon-btn" type="button">下载</button>
+                <button class="icon-btn" type="button">删除</button>
+              </div>
+            </div>
+            <div class="row group">
+              <span class="dot"></span>
+              <div>
+                <div class="t-lead t-sm">worker-audit.log</div>
+                <div class="t-sub t-xs">2.8 MB · 保留 30 天</div>
+              </div>
+              <div class="row-actions cluster t-ghost" style="gap:2px;">
+                <button class="icon-btn" type="button">下载</button>
+                <button class="icon-btn" type="button">删除</button>
+              </div>
+            </div>
+            <div class="row group">
+              <span class="dot"></span>
+              <div>
+                <div class="t-lead t-sm">edge-access.log</div>
+                <div class="t-sub t-xs">9.1 MB · 保留 14 天</div>
+              </div>
+              <div class="row-actions cluster t-ghost" style="gap:2px;">
+                <button class="icon-btn" type="button">下载</button>
+                <button class="icon-btn" type="button">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-note">
+          <b>状态规范</b>：列表项 hover → <span class="mono">--surface-2</span>；
+          active → <span class="mono">--block</span> 深色背景 + 反白文字，且保留 hover 反馈（<span class="mono">#232328</span>）；
+          条目间的分隔用 1px 发丝线，不出现在 active 条目边界上，避免闪线。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 6 · 表单 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">6 · 表单 · 直角输入</h2>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="card group">
+      <div class="head">
+        <span class="head-block"></span>
+        <div class="head-title">
+          <div class="t-lead t-base">新建部署</div>
+          <div class="t-sub t-sm">字段标签用 L1，辅助说明用 L2，占位符用 L3</div>
+        </div>
+        <button class="btn btn-primary t-ghost" style="margin-left:auto;" type="button">提交</button>
+      </div>
+      <div class="card-body">
+        <div class="grid-2">
+          <label class="field">
+            <span class="t-lead t-sm">服务名称</span>
+            <input class="input" type="text" placeholder="例如 api-gateway" />
+            <span class="t-sub t-xs">仅小写字母、数字与连字符</span>
+          </label>
+          <label class="field">
+            <span class="t-lead t-sm">环境</span>
+            <select class="input">
+              <option>production</option>
+              <option>staging</option>
+              <option>preview</option>
+            </select>
+            <span class="t-sub t-xs">生产环境需要二次确认</span>
+          </label>
+        </div>
+        <div class="cluster" style="gap:8px;margin-top:14px;">
+          <button class="btn btn-primary" type="button">创建部署</button>
+          <button class="btn btn-line" type="button">保存草稿</button>
+          <button class="btn btn-ghost" type="button">取消</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 7 · 综合示例 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">7 · 综合示例 · 元素切换丝滑过渡</h2>
+      <p class="t-sub t-sm" style="margin:0;">标签页切换用交叉淡入（opacity + 位移），禁止 display 闪现。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="app-shell">
+      <!-- 侧栏 -->
+      <aside class="card">
+        <div class="head">
+          <span class="head-block-sm"></span>
+          <div class="head-title">
+            <div class="t-lead t-sm">工作区</div>
+          </div>
+        </div>
+        <div class="card-body" style="padding:8px 8px 12px;">
+          <div class="list" data-switch>
+            <button class="list-item is-active" type="button">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">概览</span>
+            </button>
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">部署</span>
+              <span class="t-ghost chip" style="margin-left:auto;">3</span>
+            </button>
+            <button class="list-item" type="button">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">日志</span>
+            </button>
+            <button class="list-item" type="button">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">设置</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 主区 -->
+      <div class="card group">
+        <div class="head">
+          <span class="head-block"></span>
+          <div class="head-title">
+            <div class="t-lead t-base">服务概览</div>
+            <div class="t-sub t-sm">sundesign · production</div>
+          </div>
+          <div class="cluster t-ghost" style="margin-left:auto;gap:6px;">
+            <button class="btn btn-ghost" type="button">对比</button>
+            <button class="btn btn-line" type="button">导出</button>
+          </div>
+        </div>
+
+        <div class="card-body" style="padding-bottom:8px;">
+          <div class="tabs" role="tablist">
+            <button class="tab is-active" type="button" data-tab="metrics" role="tab">指标</button>
+            <button class="tab" type="button" data-tab="events" role="tab">事件</button>
+            <button class="tab" type="button" data-tab="notes" role="tab">备注</button>
+          </div>
+
+          <div class="tab-panels">
+            <div class="fade-swap is-visible" data-panel="metrics">
+              <div class="grid-3" style="gap:10px;">
+                <div>
+                  <div class="t-sub t-xs">吞吐</div>
+                  <div class="t-lead t-xl"><span class="num" data-count="8.2" data-decimals="1">8.2</span>k</div>
+                </div>
+                <div>
+                  <div class="t-sub t-xs">P95 延迟</div>
+                  <div class="t-lead t-xl"><span class="num" data-count="142">142</span><span class="t-sub t-sm" style="font-weight:400;">ms</span></div>
+                </div>
+                <div>
+                  <div class="t-sub t-xs">错误</div>
+                  <div class="t-lead t-xl"><span class="num" data-count="0.12" data-decimals="2">0.12</span><span class="t-sub t-sm" style="font-weight:400;">%</span></div>
+                </div>
+              </div>
+              <div class="bar" style="margin-top:16px;"><i data-value="74" style="width:74%;"></i></div>
+              <div class="t-sub t-sm" style="margin-top:8px;">容量水位 74% · 预计 11 天后扩容</div>
+            </div>
+
+            <div class="fade-swap is-hidden" data-panel="events">
+              <div class="row group" style="padding-left:0;padding-right:0;">
+                <span class="head-block-sm"></span>
+                <div>
+                  <div class="t-lead t-sm">滚动更新完成</div>
+                  <div class="t-sub t-xs">14:22 · 8/8 实例健康</div>
+                </div>
+                <div class="row-actions t-ghost">
+                  <button class="btn btn-ghost" type="button">查看变更</button>
+                </div>
+              </div>
+              <div class="row group" style="padding-left:0;padding-right:0;">
+                <span class="head-block-sm" style="background:var(--ink-3);"></span>
+                <div>
+                  <div class="t-lead t-sm">自动扩容触发</div>
+                  <div class="t-sub t-xs">11:04 · 6 → 8 实例</div>
+                </div>
+                <div class="row-actions t-ghost">
+                  <button class="btn btn-ghost" type="button">查看变更</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="fade-swap is-hidden" data-panel="notes">
+              <div class="cam-frame group" style="padding:14px 14px;">
+                <div class="t-lead t-sm">本周关注</div>
+                <div class="t-sub t-sm" style="margin-top:6px;">
+                  缓存命中率连续三日高于 90%，下季度可评估下调副本数；
+                  边缘节点 P95 仍有 18ms 优化空间。
+                </div>
+                <div class="t-ghost cluster" style="margin-top:10px;gap:6px;">
+                  <button class="btn btn-line" type="button">编辑备注</button>
+                  <span class="t-muted t-xs">最后编辑 · 2 天前</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 8 · 列表切换效果 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">8 · 列表切换效果</h2>
+      <p class="t-sub t-sm" style="margin:0;">active 移交时背景/文字丝滑过渡，指示条纵向展开，禁止闪现。点击下方条目体验。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="demo-grid">
+      <div class="card">
+        <div class="head">
+          <span class="head-block"></span>
+          <div class="head-title">
+            <div class="t-lead t-base">集群节点</div>
+            <div class="t-sub t-sm">点击切换选中项</div>
+          </div>
+          <span class="chip t-ghost" style="margin-left:auto;">排序</span>
+        </div>
+        <div class="card-body" style="padding:10px 8px 12px;">
+          <div class="list" data-switch>
+            <button class="list-item is-active group" type="button" aria-current="true">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">node-cn-north-1</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">健康</span>
+              <span class="t-ghost mono" style="margin-left:10px;">8c / 32G</span>
+            </button>
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">node-cn-north-2</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">健康</span>
+              <span class="t-ghost mono" style="margin-left:10px;">8c / 32G</span>
+            </button>
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">node-cn-east-1</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">健康</span>
+              <span class="t-ghost mono" style="margin-left:10px;">16c / 64G</span>
+            </button>
+            <button class="list-item group" type="button">
+              <span class="item-mark"></span>
+              <span class="t-lead t-sm">node-ap-south-1</span>
+              <span class="t-sub t-sm" style="margin-left:auto;">降级</span>
+              <span class="t-ghost mono" style="margin-left:10px;">4c / 16G</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-note">
+        <b>切换规范</b>：active 移交时——
+        深色背景 <span class="mono">--block</span> 与反白文字 180ms 交叉过渡；
+        新 active 条目 <span class="mono">translateX(6px)→0</span> 240ms 滑入（<span class="mono">item-enter</span>）；
+        左侧指示条 <span class="mono">scaleY(0→1)</span> 纵向展开而非瞬时出现；
+        离开的条目恢复透明底，全程无 <span class="mono">display</span> 切换，禁止闪现。
+        标签容器加 <span class="mono">data-switch</span> 即可获得该行为（<span class="mono">ui-motion.js</span>）。
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 9 · 弹窗 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">9 · 弹窗</h2>
+      <p class="t-sub t-sm" style="margin:0;">遮罩淡入 + 对话框缩放渐入，关闭延迟 visibility，禁止闪现。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="card group">
+      <div class="head">
+        <span class="head-block"></span>
+        <div class="head-title">
+          <div class="t-lead t-base">触发入口</div>
+          <div class="t-sub t-sm">打开后可试：ESC 关闭 / 点击遮罩关闭 / 按钮关闭</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="cluster" style="gap:8px;">
+          <button class="btn btn-line" type="button" data-modal-open="modal-confirm">确认弹窗</button>
+          <button class="btn btn-danger" type="button" data-modal-open="modal-danger">错误弹窗</button>
+          <button class="btn btn-line" type="button" data-modal-open="modal-warn">警告弹窗</button>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="nest cam-frame">
+            <div class="nest-label">ENTER · 打开</div>
+            <div class="t-sub t-sm" style="margin-top:8px;line-height:2;">
+              遮罩 <span class="mono">opacity 0→1</span> 240ms<br />
+              对话框 <span class="mono">translateY(10px) scale(.97)→0</span> + 淡入<br />
+              打开后锁定页面滚动，焦点移入对话框
+            </div>
+          </div>
+          <div class="nest cam-frame">
+            <div class="nest-label">EXIT · 关闭</div>
+            <div class="t-sub t-sm" style="margin-top:8px;line-height:2;">
+              反向播放 240ms，<span class="mono">visibility</span> 延迟收尾<br />
+              恢复滚动与打开前焦点<br />
+              多层弹窗按栈逐层关闭（ESC 关最上层）
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 10 · 严重信息警示 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">10 · 严重信息警示（错误 / 警告）</h2>
+      <p class="t-sub t-sm" style="margin:0;">全系统唯一的彩色例外：仅用于错误、警告等严重信息的高亮。</p>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="stack-demo">
+      <div class="alert alert-danger">
+        <span class="icon icon-danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+        </span>
+        <div class="alert-body">
+          <div class="alert-title t-base">部署失败</div>
+          <div class="t-sub t-sm">生产环境滚动更新中止：3 个实例健康检查未通过，已自动回滚到上一版本。</div>
+          <div class="cluster t-ghost" style="gap:6px;margin-top:8px;">
+            <button class="btn btn-danger" type="button">查看日志</button>
+            <button class="btn btn-ghost" type="button">重试</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <span class="icon icon-warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
+        </span>
+        <div class="alert-body">
+          <div class="alert-title t-base">磁盘使用率超过阈值</div>
+          <div class="t-sub t-sm">node-cn-north-2 数据盘已达 87%，预计 4 天后写满，建议清理归档日志。</div>
+          <div class="cluster t-ghost" style="gap:6px;margin-top:8px;">
+            <button class="btn btn-line" type="button">清理建议</button>
+            <button class="btn btn-ghost" type="button">忽略</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <span class="head-block"></span>
+          <div class="head-title">
+            <div class="t-lead t-base">行内高亮 · 徽标 · 按钮</div>
+            <div class="t-sub t-sm">语义色只染「严重信息」本身，容器与排版仍是灰阶</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <span class="icon icon-danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+            </span>
+            <div>
+              <div class="t-lead t-sm">api-gateway</div>
+              <div class="t-sub t-xs">最近 5 分钟</div>
+            </div>
+            <div class="row-actions cluster" style="gap:8px;">
+              <span class="chip chip-danger">错误率 <span class="num" data-count="5.2" data-decimals="1">5.2</span>%</span>
+              <span class="t-danger t-sm">5xx 飙升</span>
+            </div>
+          </div>
+          <div class="row">
+            <span class="icon icon-warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
+            </span>
+            <div>
+              <div class="t-lead t-sm">worker-audit</div>
+              <div class="t-sub t-xs">最近 1 小时</div>
+            </div>
+            <div class="row-actions cluster" style="gap:8px;">
+              <span class="chip chip-warn">延迟 P95 <span class="num" data-count="860">860</span>ms</span>
+              <span class="t-warn t-sm">接近超时</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-note">
+        <b>用色纪律</b>：语义色只用于错误（<span class="mono">--danger</span>）与警告（<span class="mono">--warn</span>）等严重信息，
+        可染：警示文字、图标、徽标底、警示块浅底（<span class="mono">--danger-bg / --warn-bg</span>）、危险按钮。
+        不可染：导航、标题、卡片底、装饰。图标用内联 SVG 矢量（警告=三角感叹号，错误=圆形感叹号），
+        尺寸与所在父元素高度一致（1:1 方形撑满），描边 <span class="mono">currentColor</span>。
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr" />
+
+  <!-- ══════════════════ 11 · 速查 ══════════════════ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-bar"></span>
+      <h2 class="t-lead t-lg" style="margin:0;">11 · 规范速查</h2>
+      <span class="section-rule"></span>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <span class="head-block"></span>
+        <div class="head-title">
+          <div class="t-lead t-base">Do / Don't</div>
+          <div class="t-sub t-sm">所有前端界面默认遵循</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="cam-frame" style="padding:14px;">
+            <div class="t-lead t-sm">✓ 推荐</div>
+            <ul class="t-sub t-sm" style="margin:10px 0 0;padding-left:18px;line-height:2;">
+              <li>只做亮色，灰阶一条轴</li>
+              <li>所有转角 <span class="mono">border-radius: 0</span></li>
+              <li>卡片用底部阴影分层，不堆边框</li>
+              <li>标题左侧 <span class="mono">head-block</span> 引导视线</li>
+              <li>重点加粗黑体 / 次要浅色 / 忽略 hover 才现</li>
+              <li>active 深色背景，且仍有 hover 反馈</li>
+              <li>状态切换走 opacity 过渡，时长 180–240ms</li>
+              <li>错误/警告用语义色 + 矢量图标高亮警示</li>
+              <li>弹窗遮罩淡入、对话框缩放渐入</li>
+            </ul>
+          </div>
+          <div class="cam-frame" style="padding:14px;--corner:var(--ink-3);">
+            <div class="t-lead t-sm" style="color:var(--ink-2);">✗ 禁止</div>
+            <ul class="t-sub t-sm" style="margin:10px 0 0;padding-left:18px;line-height:2;">
+              <li>深色模式 / 渐变背景 / 装饰性彩色</li>
+              <li>圆角、胶囊按钮、椭圆标签</li>
+              <li>四面等权的重边框或外发光</li>
+              <li>全文字加粗，或全文字浅色</li>
+              <li>次要操作常驻占位，界面吵闹</li>
+              <li>display: none/block 直切导致闪现</li>
+              <li>超出 320ms 的拖沓动效</li>
+              <li>语义色用于导航、标题或装饰</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="cluster" style="margin-top:32px;gap:12px;justify-content:space-between;">
+    <div class="cluster" style="gap:10px;">
+      <span class="head-block-sm"></span>
+      <span class="t-sub t-sm">SunDesign · 亮色单色直角卡片参考</span>
+    </div>
+    <span class="mono t-muted">radius 0 · shadow downward · reveal on hover</span>
+  </footer>
+
+</div>
+
+<!-- ══════════════════ 弹窗（fixed，触发见 §9） ══════════════════ -->
+<div class="modal" id="modal-confirm" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="确认保存">
+    <div class="head">
+      <span class="head-block"></span>
+      <div class="head-title">
+        <div class="t-lead t-base">保存更改？</div>
+        <div class="t-sub t-sm">sundesign · production</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="t-sub t-base">将对 3 个服务实例应用新的超时配置，生效期间请求会短暂重试。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-modal-close>取消</button>
+      <button class="btn btn-primary" type="button" data-modal-close autofocus>保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-danger" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="删除确认">
+    <div class="head">
+      <span class="icon icon-danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+      </span>
+      <div class="head-title">
+        <div class="t-lead t-base">删除项目？</div>
+        <div class="t-sub t-sm">此操作不可撤销</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-danger" style="margin-top:4px;">
+        <div class="alert-body">
+          <div class="alert-title t-sm">将永久删除 design-system 的全部构建产物与部署记录</div>
+          <div class="t-sub t-sm">相关域名会在 24 小时内失效。</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-modal-close autofocus>取消</button>
+      <button class="btn btn-danger" type="button" data-modal-close>确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-warn" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="警告">
+    <div class="head">
+      <span class="icon icon-warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
+      </span>
+      <div class="head-title">
+        <div class="t-lead t-base">磁盘空间不足</div>
+        <div class="t-sub t-sm">node-cn-north-2</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="t-sub t-base">数据盘使用率 <span class="t-warn">87%</span>，继续写入可能触发只读保护。建议先清理归档日志再执行本次构建。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-modal-close>暂不处理</button>
+      <button class="btn btn-primary" type="button" data-modal-close autofocus>去清理</button>
+    </div>
+  </div>
+</div>
+
+<script src="ui-motion.js"></script>
+<script>
+  /* 标签页交叉淡入淡出 —— 丝滑切换，禁止闪现 */
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+    if (!tabs.length) return;
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var key = tab.getAttribute('data-tab');
+
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+
+        panels.forEach(function (panel) {
+          var on = panel.getAttribute('data-panel') === key;
+          // 先平滑淡出，再淡入；用 class 切换而非 display，避免闪现
+          panel.classList.toggle('is-visible', on);
+          panel.classList.toggle('is-hidden', !on);
+          // 面板显示时重放增长动效（数值滚动 / 进度条生长）
+          if (on && window.UIFX) window.UIFX.replay(panel);
+        });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

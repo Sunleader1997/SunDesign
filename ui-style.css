@@ -1,0 +1,720 @@
+/* ==========================================================================
+   SunDesign — 亮色 · 直角 · 卡片 · 单色
+   基于 Tailwind 思路的独立设计系统（无需构建即可使用）
+   规则：亮色 / 单色 / 直角 / 卡片化 / 底部阴影 / 三级文字 / hover 显隐
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 设计令牌 Design Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* 表面（单色灰阶，只做亮色） */
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --surface-3: #e9e9eb;
+  --line: #e6e6e8;
+  --line-strong: #d4d4d8;
+
+  /* 墨色（同一条灰阶轴，色彩单调） */
+  --ink-1: #09090b; /* 重点：加粗黑体 */
+  --ink-2: #6b6b74; /* 次要：浅色辅助 */
+  --ink-3: #a1a1aa; /* 可忽略：默认几乎不出现 */
+  --block: #131316; /* 深色块 / active 背景 */
+  --block-2: #232328;
+  --on-block: #fafafa;
+
+  /* 形状：一律直角 */
+  --radius: 0px;
+
+  /* 阴影：只往下打，用底部阴影区分区域 */
+  --shadow-card: 0 1px 0 rgba(9, 9, 11, 0.03), 0 18px 32px -22px rgba(9, 9, 11, 0.22);
+  --shadow-card-hover: 0 1px 0 rgba(9, 9, 11, 0.05), 0 22px 40px -22px rgba(9, 9, 11, 0.28);
+  --shadow-pop: 0 1px 0 rgba(9, 9, 11, 0.04), 0 26px 52px -18px rgba(9, 9, 11, 0.3);
+  --shadow-block: 0 14px 28px -16px rgba(9, 9, 11, 0.35);
+
+  /* 动效：统一丝滑过渡，禁止闪现 */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur: 180ms;
+  --dur-mid: 240ms;
+  --dur-slow: 320ms;
+
+  /* 增长动效（数值/进度条出现时）：前期加速、后期减速（S 曲线） */
+  --ease-grow: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-grow: 700ms;
+  --dur-count: 900ms;
+
+  /* 严重信息语义色 —— 全系统唯一的彩色例外：
+     仅用于错误 / 警告等严重信息的高亮警示，其余场景一律灰阶 */
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-line: #fca5a5;
+  --danger-hover: #b91c1c;
+  --warn: #d97706;
+  --warn-bg: #fffbeb;
+  --warn-line: #fcd34d;
+  --warn-hover: #b45309;
+
+  /* 相机边缘 */
+  --corner: #131316;
+  --corner-w: 12px;
+  --corner-t: 1.5px;
+
+  /* 排版 */
+  --font: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* --------------------------------------------------------------------------
+   2. 基础 Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  border-radius: var(--radius); /* 直角全局强制 */
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink-1);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+::selection {
+  background-color: var(--block);
+  color: var(--on-block);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--block);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. 文字层级 Typography
+      L1 重点  = 加粗黑体 + 近黑，引导视线
+      L2 次要  = 常规字重 + 浅色，辅助说明
+      L3 忽略  = 默认隐藏，hover 才显现（丝滑淡入，禁止闪现）
+   -------------------------------------------------------------------------- */
+.t-lead {
+  color: var(--ink-1);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.t-sub {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.t-muted {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* 字号档（单调克制，仅 4 档） */
+.t-xs { font-size: 11px; line-height: 1.5; letter-spacing: 0.02em; }
+.t-sm { font-size: 12px; line-height: 1.55; }
+.t-base { font-size: 13.5px; line-height: 1.65; }
+.t-lg { font-size: 16px; line-height: 1.5; letter-spacing: -0.01em; }
+.t-xl { font-size: 20px; line-height: 1.35; letter-spacing: -0.015em; }
+.t-2xl { font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; }
+
+/* L3：可忽略内容 / 按钮 —— 仅 hover 显现 */
+.t-ghost {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur) var(--ease),
+    visibility 0s linear var(--dur); /* 延迟隐藏，防止闪现 */
+}
+
+:where(.group:hover, .group:focus-within) .t-ghost,
+.t-ghost:hover {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--dur) var(--ease),
+    visibility 0s linear 0s;
+}
+
+/* group 容器（与 Tailwind 的 group 同语义） */
+.group {
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur-mid) var(--ease),
+    opacity var(--dur) var(--ease),
+    transform var(--dur-mid) var(--ease);
+}
+
+/* 元素切换：交叉淡入淡出，禁止 display 闪现 */
+.fade-swap {
+  transition: opacity var(--dur-mid) var(--ease), transform var(--dur-mid) var(--ease);
+}
+.fade-swap.is-hidden {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  /* 保持占位或 absolute 均可；绝不用 display:none 直切 */
+  position: absolute;
+  inset: 0;
+}
+.fade-swap.is-visible {
+  opacity: 1;
+  transform: none;
+  position: relative;
+}
+
+/* 所有可交互元素默认丝滑过渡
+   注意：用 :where() 保持零优先级，避免盖住 .t-ghost / .fade-swap 的
+   visibility 过渡（否则隐藏时会闪现） */
+:where(
+  a, button, input, select, textarea,
+  .list-item, .card, .btn, .chip, .tab, .cam-frame
+) {
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur-mid) var(--ease),
+    opacity var(--dur) var(--ease),
+    transform var(--dur-mid) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. 卡片 Card —— 底部阴影区分区域
+   -------------------------------------------------------------------------- */
+.card {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-card);
+  border: 0;
+  position: relative;
+}
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+.card-pop {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+/* 卡片头部：纵向长方形深色块，作为视觉引导
+   高度与相邻文字字高一致（1em = 字号），宽度取高度的 0.5–0.6 */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 0;
+}
+.head-block {
+  flex: 0 0 auto;
+  width: 0.6em;
+  height: 2em;
+  font-size: 13.5px; /* 高度 = 2 倍 .t-base 标题字高 */
+  background-color: var(--block);
+}
+.head-block-sm {
+  width: 0.5em;
+  height: 1em;
+  font-size: 12px; /* 字高对齐 .t-sm */
+  background-color: var(--block);
+}
+/* 变体：贴顶通栏深色块（更强的视觉锚点） */
+.head-rule {
+  height: 4px;
+  background-color: var(--block);
+  width: 100%;
+}
+.head-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.card-body {
+  padding: 12px 16px 16px;
+}
+.card-foot {
+  padding: 0 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   5. 相机边缘 Camera Corners —— 父/子区域划分用直角取景框四角
+   -------------------------------------------------------------------------- */
+.cam-frame {
+  position: relative;
+  background-image:
+    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0),
+    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0),
+    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0),
+    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0);
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+  background-size:
+    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w),
+    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w),
+    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w),
+    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w);
+  background-repeat: no-repeat;
+}
+/* 浅色变体：用于深色背景上的子区域 */
+.cam-frame-light {
+  --corner: #fafafa;
+}
+/* 浓重变体：强调嵌套层级 */
+.cam-frame-strong {
+  --corner-w: 16px;
+  --corner-t: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   6. 列表 List —— active 深色背景 + 悬浮效果
+   -------------------------------------------------------------------------- */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background-color: transparent;
+  color: var(--ink-1);
+  border: 0;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.list-item:hover {
+  background-color: var(--surface-2);
+}
+.list-item.is-active {
+  background-color: var(--block);
+  color: var(--on-block);
+}
+.list-item.is-active:hover {
+  background-color: var(--block-2); /* active 后仍保留悬浮反馈 */
+}
+/* t-lead 自带近黑色，active 时必须显式反白，否则重点文字仍是深色 */
+.list-item.is-active .t-lead {
+  color: var(--on-block);
+}
+.list-item.is-active .t-sub {
+  color: rgba(250, 250, 250, 0.62);
+}
+.list-item.is-active .t-muted {
+  color: rgba(250, 250, 250, 0.4);
+}
+.list-item + .list-item {
+  border-top: 1px solid var(--line);
+}
+.list-item.is-active + .list-item,
+.list-item.is-active {
+  border-top-color: transparent;
+}
+
+/* 列表项内的标记条（active 时的左侧指示）：字高一致，纵向展开 */
+.item-mark {
+  width: 3px;
+  height: 1em;
+  font-size: 13.5px;
+  background-color: var(--block);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+.list-item:hover .item-mark { opacity: 0.35; }
+.list-item.is-active .item-mark {
+  background-color: var(--on-block);
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   7. 按钮 / 芯片 / 标签页
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-primary {
+  background-color: var(--block);
+  color: var(--on-block);
+  box-shadow: var(--shadow-block);
+}
+.btn-primary:hover {
+  background-color: var(--block-2);
+  transform: translateY(-1px);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+.btn-ghost {
+  background-color: transparent;
+  color: var(--ink-2);
+}
+.btn-ghost:hover {
+  background-color: var(--surface-2);
+  color: var(--ink-1);
+}
+.btn-line {
+  background-color: var(--surface);
+  color: var(--ink-1);
+  border: 1px solid var(--line-strong);
+}
+.btn-line:hover {
+  background-color: var(--surface-2);
+  border-color: var(--ink-3);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  background-color: var(--surface-2);
+  color: var(--ink-2);
+}
+.chip-dark {
+  background-color: var(--block);
+  color: var(--on-block);
+}
+
+/* 标签页：active 用深色块下划线 + 文字加粗，切换丝滑 */
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  position: relative;
+  padding: 9px 14px;
+  background-color: transparent;
+  border: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.tab:hover {
+  color: var(--ink-1);
+  background-color: var(--surface-2);
+}
+.tab.is-active {
+  color: var(--ink-1);
+  font-weight: 700;
+}
+.tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--block);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-mid) var(--ease);
+}
+.tab.is-active::after {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   8. 分区 / 表单 / 数据行
+   -------------------------------------------------------------------------- */
+.section {
+  padding: 28px 0 8px;
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.section-bar {
+  width: 0.5em;
+  height: 1em;
+  font-size: 16px; /* 字高对齐 .t-lg 章节标题 */
+  background-color: var(--block);
+  align-self: center;
+}
+.section-rule {
+  flex: 1;
+  height: 1px;
+  background-color: var(--line);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.input {
+  width: 100%;
+  padding: 8px 10px;
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-1);
+  font: inherit;
+  font-size: 13px;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.input:hover { border-color: var(--ink-3); }
+.input:focus {
+  outline: none;
+  border-color: var(--block);
+  box-shadow: 0 0 0 2px rgba(19, 19, 22, 0.12);
+}
+.input::placeholder { color: var(--ink-3); }
+
+/* 数据行：hover 才出现次要操作 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+}
+.row + .row { border-top: 1px solid var(--line); }
+.row:hover { background-color: var(--surface-2); }
+.row .row-actions { margin-left: auto; }
+
+/* 深色面板（示例：嵌套子区域，配 cam-frame-light） */
+.panel-dark {
+  background-color: var(--block);
+  color: var(--on-block);
+}
+.panel-dark .t-sub { color: rgba(250, 250, 250, 0.62); }
+.panel-dark .t-muted { color: rgba(250, 250, 250, 0.4); }
+.panel-dark .t-lead { color: inherit; } /* t-lead 自带近黑色，深色底上需反白 */
+
+/* 进度条：出现时从 0 生长到目标宽度，先加速、后减速 */
+.bar {
+  height: 4px;
+  background-color: var(--surface-3);
+  position: relative;
+  overflow: hidden;
+}
+.bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background-color: var(--block);
+  display: block;
+  transition: width var(--dur-grow) var(--ease-grow);
+}
+
+/* 数值滚动时保持数字等宽，防止宽度跳动 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* --------------------------------------------------------------------------
+   9. 严重信息语义色（错误 / 警告）—— 唯一允许的彩色例外
+   -------------------------------------------------------------------------- */
+.t-danger { color: var(--danger); font-weight: 600; }
+.t-warn { color: var(--warn); font-weight: 600; }
+
+.chip-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+.chip-warn {
+  background-color: var(--warn-bg);
+  color: var(--warn);
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: #ffffff;
+  box-shadow: 0 14px 28px -16px rgba(220, 38, 38, 0.45);
+}
+.btn-danger:hover {
+  background-color: var(--danger-hover);
+  transform: translateY(-1px);
+}
+.btn-danger:active {
+  transform: translateY(0);
+}
+
+/* 警示块：矢量图标 + 语义色标题，浅色底衬托 */
+.alert {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: var(--surface-2);
+}
+.alert-danger {
+  background-color: var(--danger-bg);
+}
+.alert-warn {
+  background-color: var(--warn-bg);
+}
+.alert-body {
+  min-width: 0;
+}
+.alert-title {
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+.alert-danger .alert-title { color: var(--danger); }
+.alert-warn .alert-title { color: var(--warn); }
+
+/* 矢量图标：与所在父元素高度一致（1:1 方形），描边用 currentColor
+   contain: size 使图标不参与父元素尺寸计算（避免循环依赖撑爆布局）；
+   实际宽高由 ui-motion.js fitIcons() 按父元素内容高度赋值，无 JS 时回退 1em */
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  contain: size;
+  width: 1em;
+  height: 1em;
+}
+.icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.icon-warn { color: var(--warn); }
+.icon-danger { color: var(--danger); }
+
+/* --------------------------------------------------------------------------
+   10. 弹窗 Modal —— 遮罩淡入 + 对话框缩放渐入，禁止闪现
+   -------------------------------------------------------------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-mid); /* 关闭延迟，防止闪现 */
+}
+.modal.is-open {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(9, 9, 11, 0.45);
+  opacity: 0;
+  transition: opacity var(--dur-mid) var(--ease);
+}
+.modal.is-open .modal-backdrop {
+  opacity: 1;
+}
+.modal-dialog {
+  position: relative;
+  width: min(460px, 100%);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition:
+    opacity var(--dur-mid) var(--ease),
+    transform var(--dur-mid) var(--ease);
+}
+.modal.is-open .modal-dialog {
+  opacity: 1;
+  transform: none;
+}
+.modal-wide {
+  width: min(640px, 100%);
+}
+.modal-body {
+  padding: 12px 16px 16px;
+}
+.modal-foot {
+  padding: 0 16px 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   11. 列表切换 —— active 移交时平滑过渡，禁止闪现
+   -------------------------------------------------------------------------- */
+@keyframes item-enter {
+  from { transform: translateX(6px); }
+  to { transform: translateX(0); }
+}
+.list-item.is-active {
+  animation: item-enter var(--dur-mid) var(--ease);
+}
+/* active 指示条：从中心纵向展开，而非瞬时出现 */
+.list-item .item-mark {
+  transform: scaleY(0);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur-mid) var(--ease);
+}
+.list-item:hover .item-mark {
+  transform: scaleY(1);
+}
+.list-item.is-active .item-mark {
+  transform: scaleY(1);
+}
+
+/* 工具类（对齐 Tailwind 心智） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.stack { display: flex; flex-direction: column; }
+.cluster { display: flex; align-items: center; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0; }
