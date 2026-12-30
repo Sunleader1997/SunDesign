@@ -34,18 +34,29 @@
 | `skills/sundesign-ui/demo/index.html` | 样式参考演示页（浏览器直接打开） |
 | `skills/sundesign-ui/SKILL.md` + `driver.sh` | Agent Skill：设计规范 + 截图驱动 |
 
-## 作为 Skill 安装（npx skill）
+## 作为 Skill 安装
 
 整套设计规范打包为 Agent Skill，可直接装进你的项目：
+
+```bash
+npx skills add Sunleader1997/SunDesign
+```
+
+仓库中只有一个 skill（`sundesign-ui`），会自动选中安装；多 skill 时用
+`-s sundesign-ui` 指定，`-g` 装到用户级（`~/.agents/skills/`）。
+
+安装到 `.agents/skills/sundesign-ui/` 并自动接入 Claude Code 等主流 agent
+（含 SKILL.md 设计规范、driver.sh 截图驱动、assets 样式资产、demo 活演示，自包含），
+同时生成 `skills-lock.json` 记录来源，之后 `npx skills update` 可更新。
+
+也可以用 `npx skill`（另一个工具）安装：
 
 ```bash
 SKILL_BASE_URL=https://github.com/Sunleader1997/SunDesign/tree/main \
   npx skill skills/sundesign-ui
 ```
 
-安装到 `.codebuddy/skills/sundesign-ui/`（含 SKILL.md 设计规范、driver.sh 截图驱动、
-assets 样式资产、demo 活演示，自包含）。在 Claude Code 中克隆本仓库即可通过
-`.claude/skills/sundesign-ui` 自动发现。
+在 Claude Code 中克隆本仓库即可通过 `.claude/skills/sundesign-ui` 自动发现。
 
 ## 快速开始
 
