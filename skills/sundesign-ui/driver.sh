@@ -5,6 +5,7 @@
 #   driver.sh shot  [out.png]              # 演示页首屏（终值态，1280x1300）
 #   driver.sh full  [out.png]              # 演示页整页（终值态，1280x5600）
 #   driver.sh modal [out.png]              # 错误弹窗展开态（1280x900）
+#   driver.sh collapse [out.png]           # 头部滚动收起态（1280x900）
 #   driver.sh page <file-or-url> <out.png> [height]   # 截任意页面（验证你自己的 UI）
 #
 # 环境变量：
@@ -31,10 +32,10 @@ find_browser() {
   exit 1
 }
 
-shoot() { # shoot <url> <out.png> <width> <height>
-  local url="$1" out="$2" w="$3" h="$4"
+shoot() { # shoot <url> <out.png> <width> <height> [额外浏览器参数...]
+  local url="$1" out="$2" w="$3" h="$4"; shift 4
   "$BROWSER" --headless --disable-gpu --no-sandbox --hide-scrollbars \
-    --force-prefers-reduced-motion \
+    --force-prefers-reduced-motion "$@" \
     --screenshot="$out" --window-size="${w},${h}" "$url" 2>/dev/null | true
   if [ ! -s "$out" ]; then echo "ERROR: 截图失败 -> $out" >&2; exit 1; fi
   echo "OK $out ($(wc -c < "$out" | tr -d ' ') bytes)"
@@ -61,6 +62,16 @@ case "$MODE" in
     shoot "file://$TMP" "$OUT" 1280 900
     rm -f "$TMP"
     ;;
+  collapse)
+    OUT="${2:-/tmp/sundesign-collapse.png}"
+    TMP="$SKILL_DIR/demo/.tmp-collapse.html"
+    # 临时注入滚动脚本触发头部收起，截完即删（不污染工作区）。
+    # 不用 --virtual-time-budget：虚拟时钟下收起高度会被截成 0（见 SKILL.md Gotchas）
+    sed 's|</body>|<script>window.addEventListener("load",function(){var c=document.querySelector(".app-content");if(c){c.scrollTop=320;c.dispatchEvent(new Event("scroll"));}});</script></body>|' \
+      "$DEMO" > "$TMP"
+    shoot "file://$TMP" "$OUT" 1280 900
+    rm -f "$TMP"
+    ;;
   page)
     SRC="${2:?用法: driver.sh page <file-or-url> <out.png> [height]}"
     OUT="${3:?缺 out.png}"
@@ -72,7 +83,7 @@ case "$MODE" in
     shoot "$URL" "$OUT" 1280 "$H"
     ;;
   *)
-    echo "用法: driver.sh shot|full|modal|page ..." >&2
+    echo "用法: driver.sh shot|full|modal|collapse|page ..." >&2
     exit 1
     ;;
 esac

@@ -1,7 +1,8 @@
 /* ==========================================================================
-   SunDesign — 亮色 · 直角 · 卡片 · 单色
+   SunDesign — 亮色 · 圆角 · 卡片 · 单色
    基于 Tailwind 思路的独立设计系统（无需构建即可使用）
-   规则：亮色 / 单色 / 直角 / 卡片化 / 底部阴影 / 三级文字 / hover 显隐
+   规则：亮色 / 单色 / 圆角 / 卡片化 / 阴影悬浮（零描边）/ 三级文字 /
+        hover 显隐 / 全屏布局（header/content/footer，content 内部滚动）
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -13,8 +14,7 @@
   --surface: #fbf9f6;
   --surface-2: #ece7e1;
   --surface-3: #e2dcd4;
-  --line: #e4ded6;
-  --line-strong: #d3cabf;
+  --line: #e4ded6; /* 发丝分隔线（阴影/浅线用色，元素自身不描边） */
 
   /* 墨色（同一条暖灰轴，降饱和不刺眼） */
   --ink-1: #4a453e; /* 重点：加粗暖灰，不再用纯黑 */
@@ -24,14 +24,23 @@
   --block-2: #6c7b86;
   --on-block: #faf7f2;
 
-  /* 形状：一律直角 */
-  --radius: 0px;
+  /* 形状：统一圆角（四档，禁止胶囊/正圆） */
+  --radius-xs: 6px; /* chip / 指示条 / 进度条（超高元素自动钳制为胶囊端） */
+  --radius-sm: 10px; /* 控件：按钮 / 输入框 / 下拉触发 / 列表项 */
+  --radius-md: 14px; /* 面板：卡片 / 菜单浮层 / 警示块 */
+  --radius-lg: 20px; /* 大件：弹窗 / 大面板 */
 
-  /* 阴影：只往下打，用底部阴影区分区域（暖灰投影，不用纯黑） */
+  /* 阴影：替代描边的唯一分层语言。
+     卡片「只往下打」；控件静止轻影 → 悬浮抬升 → 聚焦光环 */
   --shadow-card: 0 1px 0 rgba(74, 69, 62, 0.05), 0 18px 32px -22px rgba(74, 69, 62, 0.22);
   --shadow-card-hover: 0 1px 0 rgba(74, 69, 62, 0.07), 0 22px 40px -22px rgba(74, 69, 62, 0.28);
   --shadow-pop: 0 1px 0 rgba(74, 69, 62, 0.06), 0 26px 52px -18px rgba(74, 69, 62, 0.3);
   --shadow-block: 0 14px 28px -16px rgba(94, 109, 120, 0.4);
+  /* 控件三层（输入框 / select / 按钮 / 浮层触发器） */
+  --shadow-field: 0 1px 2px rgba(74, 69, 62, 0.07), 0 2px 8px -4px rgba(74, 69, 62, 0.12);
+  --shadow-field-hover: 0 2px 4px rgba(74, 69, 62, 0.08), 0 12px 24px -10px rgba(74, 69, 62, 0.22);
+  --shadow-field-focus: 0 0 0 3px rgba(94, 109, 120, 0.22), 0 2px 4px rgba(74, 69, 62, 0.08),
+    0 12px 24px -10px rgba(74, 69, 62, 0.22);
 
   /* 动效：统一丝滑过渡，禁止闪现 */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -48,17 +57,15 @@
      仅用于错误 / 警告等严重信息的高亮警示，其余场景一律莫兰迪灰调 */
   --danger: #ac635c;
   --danger-bg: #f1e3df;
-  --danger-line: #dcb8b1;
   --danger-hover: #93524c;
   --warn: #9a7640;
   --warn-bg: #f0e8d7;
-  --warn-line: #dfcba1;
   --warn-hover: #825f31;
 
-  /* 相机边缘 */
+  /* 相机边缘（圆角角标，宽度即整体缩放；描边粗细随缩放联动） */
   --corner: #5e6d78;
   --corner-w: 12px;
-  --corner-t: 1.5px;
+  --corner-inset: 3px; /* 角标内缩量，呼应容器圆角（容器圆角建议 ≤ --radius-xs） */
 
   /* 排版 */
   --font: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont,
@@ -72,8 +79,15 @@
 *,
 *::before,
 *::after {
-  border-radius: var(--radius); /* 直角全局强制 */
   box-sizing: border-box;
+  /* 全局消除滚动条：滚动能力保留（滚轮/触控/键盘），只隐藏轨道与滑块 */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 html {
@@ -97,7 +111,7 @@ body {
 }
 
 :focus-visible {
-  outline: 1.5px solid var(--block);
+  outline: 2px solid var(--block);
   outline-offset: 2px;
 }
 
@@ -149,12 +163,36 @@ body {
     visibility 0s linear 0s;
 }
 
+/* hover 替换槽：次要信息与隐藏信息叠放同一格、右对齐 ——
+   容器 hover 时次要信息（.swap-out）淡出、隐藏信息（.t-ghost）淡入，
+   右缘始终对齐，不会因两段文字长度不一而错位 */
+.swap {
+  display: inline-grid;
+  justify-items: end;
+  align-items: center;
+  margin-left: auto;
+}
+.swap > * {
+  grid-area: 1 / 1;
+}
+.swap-out {
+  transition:
+    opacity var(--dur) var(--ease),
+    visibility 0s linear 0s;
+}
+:where(.group:hover, .group:focus-within) .swap-out {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur) var(--ease),
+    visibility 0s linear var(--dur); /* 延迟隐藏，防止闪现 */
+}
+
 /* group 容器（与 Tailwind 的 group 同语义） */
 .group {
   transition:
     background-color var(--dur) var(--ease),
     color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease),
     box-shadow var(--dur-mid) var(--ease),
     opacity var(--dur) var(--ease),
     transform var(--dur-mid) var(--ease);
@@ -183,12 +221,11 @@ body {
    visibility 过渡（否则隐藏时会闪现） */
 :where(
   a, button, input, select, textarea,
-  .list-item, .card, .btn, .chip, .tab, .cam-frame
+  .list-item, .card, .btn, .chip, .tab, .menu
 ) {
   transition:
     background-color var(--dur) var(--ease),
     color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease),
     box-shadow var(--dur-mid) var(--ease),
     opacity var(--dur) var(--ease),
     transform var(--dur-mid) var(--ease);
@@ -204,20 +241,127 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   4. 卡片 Card —— 底部阴影区分区域
+   4. 布局 App Shell —— 铺满全屏：header / content / footer 三段
+      content 是唯一的滚动区，页面本身不滚
+   -------------------------------------------------------------------------- */
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+  background-color: var(--surface);
+  box-shadow: var(--shadow-card); /* 向下投影划分头部与内容 */
+  position: relative;
+  z-index: 10;
+}
+.app-content {
+  min-height: 0; /* 允许 grid 子项收缩，内部滚动才生效 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  background-color: var(--surface);
+  box-shadow: 0 -1px 0 var(--line); /* 底部栏发丝线（阴影画线，非描边） */
+  position: relative;
+  z-index: 10;
+}
+
+/* --------------------------------------------------------------------------
+   4b. 顶部收起 Collapse Header —— 滚动后收起为关键信息条，丝滑过渡
+       [data-collapse] 容器（通常放 .app-header）内部分两层：
+       .collapse-view  完整内容（默认显示，流内驱动高度）
+       .collapse-bar   关键信息条（absolute 顶对齐，收起后淡入替换）
+       滚动行为由 ui-motion.js 绑定：.app-content 滚出 16px 收起，回顶展开；
+       高度用实测 px 过渡，展开完成回归 auto。
+   -------------------------------------------------------------------------- */
+[data-collapse] {
+  overflow: hidden;
+  transition: height var(--dur-slow) var(--ease);
+}
+.collapse-view {
+  flex: 0 0 auto; /* 不被收起高度压扁，保证测高真实 */
+  transition:
+    opacity var(--dur-mid) var(--ease),
+    transform var(--dur-mid) var(--ease),
+    visibility 0s linear 0s;
+}
+[data-collapse].is-collapsed .collapse-view {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    opacity var(--dur-mid) var(--ease),
+    transform var(--dur-mid) var(--ease),
+    visibility 0s linear var(--dur-mid); /* 延迟隐藏，防止闪现 */
+}
+.collapse-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity var(--dur-mid) var(--ease),
+    transform var(--dur-mid) var(--ease),
+    visibility 0s linear var(--dur-mid);
+}
+[data-collapse].is-collapsed .collapse-bar {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--dur-mid) var(--ease),
+    transform var(--dur-mid) var(--ease),
+    visibility 0s linear 0s;
+}
+
+/* --------------------------------------------------------------------------
+   5. 卡片 Card —— 底部阴影区分区域，圆角容器
    -------------------------------------------------------------------------- */
 .card {
   background-color: var(--surface);
   box-shadow: var(--shadow-card);
   border: 0;
+  border-radius: var(--radius-md);
   position: relative;
 }
 .card:hover {
   box-shadow: var(--shadow-card-hover);
+  /* 注意：卡片 hover 不平移 —— transform 会改变 fixed 子元素的包含块，
+     导致卡片内的 fixed 下拉/浮层定位错乱 */
 }
 .card-pop {
   background-color: var(--surface);
   box-shadow: var(--shadow-pop);
+  border: 0;
+  border-radius: var(--radius-md);
+}
+/* 通栏深色块变体：贴顶 4px 深色条用 inset 阴影绘制，自动贴合圆角 */
+.card-ruled {
+  box-shadow: var(--shadow-card), inset 0 4px 0 var(--block);
+}
+.card-ruled:hover {
+  box-shadow: var(--shadow-card-hover), inset 0 4px 0 var(--block);
 }
 
 /* 卡片头部：纵向长方形深色块，作为视觉引导
@@ -234,18 +378,14 @@ body {
   height: 2em;
   font-size: 13.5px; /* 高度 = 2 倍 .t-base 标题字高 */
   background-color: var(--block);
+  border-radius: var(--radius-xs);
 }
 .head-block-sm {
   width: 0.5em;
   height: 1em;
   font-size: 12px; /* 字高对齐 .t-sm */
   background-color: var(--block);
-}
-/* 变体：贴顶通栏深色块（更强的视觉锚点） */
-.head-rule {
-  height: 4px;
-  background-color: var(--block);
-  width: 100%;
+  border-radius: var(--radius-xs);
 }
 .head-title {
   display: flex;
@@ -264,39 +404,54 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   5. 相机边缘 Camera Corners —— 父/子区域划分用直角取景框四角
+   6. 相机边缘 Camera Corners —— 父/子区域划分用圆角取景角标
+      实现：伪元素 + SVG 圆角 L 形蒙版（描边粗细随 --corner-w 等比缩放）。
+      注意：cam-frame 元素自身不要再占用 ::before / ::after。
    -------------------------------------------------------------------------- */
 .cam-frame {
   position: relative;
-  background-image:
-    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0),
-    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0),
-    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0),
-    linear-gradient(var(--corner) 0 0), linear-gradient(var(--corner) 0 0);
-  background-position:
-    left top, left top,
-    right top, right top,
-    left bottom, left bottom,
-    right bottom, right bottom;
-  background-size:
-    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w),
-    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w),
-    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w),
-    var(--corner-w) var(--corner-t), var(--corner-t) var(--corner-w);
-  background-repeat: no-repeat;
+  --corner: #5e6d78;
+  --corner-w: 12px;
+}
+.cam-frame::before,
+.cam-frame::after {
+  content: "";
+  position: absolute;
+  inset: var(--corner-inset, 3px);
+  pointer-events: none;
+  background-color: var(--corner);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: var(--corner-w) var(--corner-w);
+  mask-size: var(--corner-w) var(--corner-w);
+}
+.cam-frame::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M0.75 11.25V4.75a4 4 0 0 1 4-4h6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M11.25 11.25V4.75a4 4 0 0 0-4-4h-6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M0.75 11.25V4.75a4 4 0 0 1 4-4h6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M11.25 11.25V4.75a4 4 0 0 0-4-4h-6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-position: left top, right top;
+  mask-position: left top, right top;
+}
+.cam-frame::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M0.75 0.75V7.25a4 4 0 0 0 4 4h6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M11.25 0.75V7.25a4 4 0 0 1-4 4h-6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M0.75 0.75V7.25a4 4 0 0 0 4 4h6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M11.25 0.75V7.25a4 4 0 0 1-4 4h-6.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-position: left bottom, right bottom;
+  mask-position: left bottom, right bottom;
 }
 /* 浅色变体：用于深色背景上的子区域 */
 .cam-frame-light {
   --corner: #fafafa;
 }
-/* 浓重变体：强调嵌套层级 */
+/* 浓重变体：强调嵌套层级（角标 16px，描边等比加粗到约 2px） */
 .cam-frame-strong {
   --corner-w: 16px;
-  --corner-t: 2px;
 }
 
 /* --------------------------------------------------------------------------
-   6. 列表 List —— active 深色背景 + 悬浮效果
+   7. 列表 List —— active 深色背景 + 悬浮效果；分隔用发丝线阴影
    -------------------------------------------------------------------------- */
 .list {
   display: flex;
@@ -310,6 +465,7 @@ body {
   background-color: transparent;
   color: var(--ink-1);
   border: 0;
+  border-radius: var(--radius-sm);
   width: 100%;
   text-align: left;
   font: inherit;
@@ -335,12 +491,16 @@ body {
 .list-item.is-active .t-muted {
   color: rgba(250, 247, 242, 0.44);
 }
+/* 条目分隔：发丝线画在顶边、两端内缩一个圆角（避开圆角弧，免出残角） */
 .list-item + .list-item {
-  border-top: 1px solid var(--line);
+  background-image: linear-gradient(var(--line), var(--line));
+  background-size: calc(100% - 2 * var(--radius-sm)) 1px;
+  background-position: var(--radius-sm) 0;
+  background-repeat: no-repeat;
 }
 .list-item.is-active + .list-item,
 .list-item.is-active {
-  border-top-color: transparent;
+  background-image: none;
 }
 
 /* 列表项内的标记条（active 时的左侧指示）：字高一致，纵向展开 */
@@ -349,6 +509,7 @@ body {
   height: 1em;
   font-size: 13.5px;
   background-color: var(--block);
+  border-radius: var(--radius-xs);
   opacity: 0;
   transition: opacity var(--dur) var(--ease);
 }
@@ -359,7 +520,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   7. 按钮 / 芯片 / 标签页
+   8. 按钮 / 芯片 / 标签页 —— 零描边，阴影承担层次
    -------------------------------------------------------------------------- */
 .btn {
   display: inline-flex;
@@ -370,6 +531,7 @@ body {
   font-weight: 600;
   line-height: 1;
   border: 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-family: inherit;
 }
@@ -380,6 +542,7 @@ body {
 }
 .btn-primary:hover {
   background-color: var(--block-2);
+  box-shadow: 0 18px 34px -16px rgba(94, 109, 120, 0.5);
   transform: translateY(-1px);
 }
 .btn-primary:active {
@@ -393,14 +556,18 @@ body {
   background-color: var(--surface-2);
   color: var(--ink-1);
 }
-.btn-line {
+/* 次要按钮：表面 + 轻影，悬浮抬升（取代旧描边按钮） */
+.btn-soft {
   background-color: var(--surface);
   color: var(--ink-1);
-  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-field);
 }
-.btn-line:hover {
-  background-color: var(--surface-2);
-  border-color: var(--ink-3);
+.btn-soft:hover {
+  box-shadow: var(--shadow-field-hover);
+  transform: translateY(-1px);
+}
+.btn-soft:active {
+  transform: translateY(0);
 }
 
 .chip {
@@ -412,6 +579,7 @@ body {
   letter-spacing: 0.02em;
   background-color: var(--surface-2);
   color: var(--ink-2);
+  border-radius: var(--radius-xs);
 }
 .chip-dark {
   background-color: var(--block);
@@ -422,13 +590,14 @@ body {
 .tabs {
   display: flex;
   gap: 2px;
-  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px 0 var(--line); /* 底部发丝线用阴影画 */
 }
 .tab {
   position: relative;
   padding: 9px 14px;
   background-color: transparent;
   border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--ink-2);
   font-size: 12.5px;
   font-weight: 500;
@@ -448,9 +617,10 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   background-color: var(--block);
+  border-radius: var(--radius-xs);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--dur-mid) var(--ease);
@@ -460,7 +630,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   8. 分区 / 表单 / 数据行
+   9. 分区 / 表单 / 数据行 / 菜单浮层
    -------------------------------------------------------------------------- */
 .section {
   padding: 28px 0 8px;
@@ -476,6 +646,7 @@ body {
   height: 1em;
   font-size: 16px; /* 字高对齐 .t-lg 章节标题 */
   background-color: var(--block);
+  border-radius: var(--radius-xs);
   align-self: center;
 }
 .section-rule {
@@ -489,35 +660,112 @@ body {
   flex-direction: column;
   gap: 6px;
 }
+/* 输入控件（input / select / textarea）：零描边，
+   静止轻影 → 悬浮抬升 → 聚焦光环 */
 .input {
   width: 100%;
   padding: 8px 10px;
   background-color: var(--surface);
-  border: 1px solid var(--line-strong);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-field);
   color: var(--ink-1);
   font: inherit;
   font-size: 13px;
   transition:
-    border-color var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease),
+    box-shadow var(--dur-mid) var(--ease),
     background-color var(--dur) var(--ease);
 }
-.input:hover { border-color: var(--ink-3); }
+.input:hover {
+  box-shadow: var(--shadow-field-hover);
+}
 .input:focus {
   outline: none;
-  border-color: var(--block);
-  box-shadow: 0 0 0 2px rgba(94, 109, 120, 0.18);
+  box-shadow: var(--shadow-field-focus);
 }
 .input::placeholder { color: var(--ink-3); }
+/* select / 下拉触发器：去原生箭头，换成同色系圆角 caret */
+select.input,
+.dropdown-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%237e756a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
+  cursor: pointer;
+}
+select.input option {
+  background-color: var(--surface);
+  color: var(--ink-1);
+}
 
-/* 数据行：hover 才出现次要操作 */
+/* 菜单浮层（options 触发的下拉框）：shadow-pop 抬升，零描边 */
+.menu {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-pop);
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: 6px;
+  min-width: 180px;
+}
+.menu .list-item {
+  padding: 8px 10px;
+}
+
+/* 自定义下拉：原生 select 的弹层由系统绘制（macOS 为系统样式），不受规范约束，
+   一律用 .dropdown（.input 触发器 + .menu 面板）自绘；
+   行为由 ui-motion.js 的 [data-dropdown] 绑定（点击开合 / 点选 / 外部点击 / ESC / 方向键） */
+.dropdown {
+  position: relative;
+}
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+.dropdown .menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 280px;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-mid) var(--ease),
+    transform var(--dur-mid) var(--ease),
+    visibility 0s linear var(--dur-mid); /* 延迟隐藏，防止闪现 */
+}
+.dropdown.is-open .menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--dur-mid) var(--ease),
+    transform var(--dur-mid) var(--ease),
+    visibility 0s linear 0s;
+}
+
+/* 数据行：hover 才出现次要操作；hover 底为圆角块，分隔用内缩发丝线。
+   所在容器左右留一个圆角级内边距，hover 圆角块不贴容器边缘 */
 .row {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 11px 14px;
+  border-radius: var(--radius-sm);
 }
-.row + .row { border-top: 1px solid var(--line); }
+.row + .row {
+  background-image: linear-gradient(var(--line), var(--line));
+  background-size: calc(100% - 2 * var(--radius-sm)) 1px;
+  background-position: var(--radius-sm) 0;
+  background-repeat: no-repeat;
+}
 .row:hover { background-color: var(--surface-2); }
 .row .row-actions { margin-left: auto; }
 
@@ -525,6 +773,7 @@ body {
 .panel-dark {
   background-color: var(--block);
   color: var(--on-block);
+  border-radius: var(--radius-sm);
 }
 .panel-dark .t-sub { color: rgba(250, 247, 242, 0.66); }
 .panel-dark .t-muted { color: rgba(250, 247, 242, 0.44); }
@@ -534,6 +783,7 @@ body {
 .bar {
   height: 4px;
   background-color: var(--surface-3);
+  border-radius: var(--radius-xs);
   position: relative;
   overflow: hidden;
 }
@@ -542,6 +792,7 @@ body {
   inset: 0 auto 0 0;
   background-color: var(--block);
   display: block;
+  border-radius: var(--radius-xs);
   transition: width var(--dur-grow) var(--ease-grow);
 }
 
@@ -552,7 +803,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   9. 严重信息语义色（错误 / 警告）—— 唯一允许的彩色例外
+   10. 严重信息语义色（错误 / 警告）—— 唯一允许的彩色例外
    -------------------------------------------------------------------------- */
 .t-danger { color: var(--danger); font-weight: 600; }
 .t-warn { color: var(--warn); font-weight: 600; }
@@ -573,6 +824,7 @@ body {
 }
 .btn-danger:hover {
   background-color: var(--danger-hover);
+  box-shadow: 0 18px 34px -16px rgba(172, 99, 92, 0.5);
   transform: translateY(-1px);
 }
 .btn-danger:active {
@@ -585,6 +837,7 @@ body {
   gap: 10px;
   padding: 12px 14px;
   background-color: var(--surface-2);
+  border-radius: var(--radius-md);
 }
 .alert-danger {
   background-color: var(--danger-bg);
@@ -621,7 +874,7 @@ body {
 .icon-danger { color: var(--danger); }
 
 /* --------------------------------------------------------------------------
-   10. 弹窗 Modal —— 遮罩淡入 + 对话框缩放渐入，禁止闪现
+   11. 弹窗 Modal —— 遮罩淡入 + 对话框缩放渐入，禁止闪现
    -------------------------------------------------------------------------- */
 .modal {
   position: fixed;
@@ -653,6 +906,8 @@ body {
   width: min(460px, 100%);
   background-color: var(--surface);
   box-shadow: var(--shadow-pop);
+  border: 0;
+  border-radius: var(--radius-lg);
   opacity: 0;
   transform: translateY(10px) scale(0.97);
   transition:
@@ -677,7 +932,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   11. 列表切换 —— active 移交时平滑过渡，禁止闪现
+   12. 列表切换 —— active 移交时平滑过渡，禁止闪现
    -------------------------------------------------------------------------- */
 @keyframes item-enter {
   from { transform: translateX(6px); }

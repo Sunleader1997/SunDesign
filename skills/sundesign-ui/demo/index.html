@@ -7,31 +7,34 @@
 <link rel="stylesheet" href="../assets/ui-style.css" />
 <style>
   /* 页面骨架（仅演示页使用，不属于设计系统本体） */
-  .page { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }
-  .hero {
-    padding: 36px 28px 32px;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+  .page { width: 100%; padding: 28px 28px 56px; }
+  header.app-header.hero {
+    flex-direction: column; align-items: flex-start; gap: 0;
+    padding: 30px 28px 26px;
   }
+  header.app-header.hero .collapse-bar { padding: 13px 28px; }
   .hero-title { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink-1); }
-  .hero-sub { margin: 10px 0 0; max-width: 52ch; color: var(--ink-2); font-size: 13.5px; }
+  .hero-sub { margin: 10px 0 0; max-width: 64ch; color: var(--ink-2); font-size: 13.5px; }
   .swatch {
     height: 88px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     padding: 10px 12px;
-    border: 1px solid var(--line);
     background: var(--surface);
+    box-shadow: var(--shadow-field);
+    border-radius: var(--radius-sm);
   }
-  .swatch-chip { height: 34px; margin-bottom: 8px; }
+  .swatch-chip { height: 34px; margin-bottom: 8px; border-radius: var(--radius-xs); }
+  .swatch-chip.ring { box-shadow: inset 0 0 0 1px var(--line); } /* 浅色块用阴影画一圈发丝线 */
   .doc-note {
-    border-left: 3px solid var(--block);
+    box-shadow: inset 3px 0 0 var(--block);
     padding: 10px 14px;
     background: var(--surface-2);
     color: var(--ink-2);
     font-size: 12.5px;
     line-height: 1.7;
+    border-radius: var(--radius-sm);
   }
   .doc-note b { color: var(--ink-1); font-weight: 700; }
   .demo-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
@@ -45,7 +48,8 @@
   .nest {
     margin-top: 12px;
     padding: 18px 16px;
-    background-color: var(--surface-2); /* 用 background-color，避免重置 cam-frame 的四角纹理 */
+    background-color: var(--surface-2);
+    border-radius: var(--radius-xs); /* cam-frame 容器圆角 ≤ radius-xs，角标内缩 3px 呼应 */
   }
   .nest-label {
     font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
@@ -55,56 +59,77 @@
     width: 28px; height: 28px;
     display: inline-flex; align-items: center; justify-content: center;
     background: transparent; border: 0; cursor: pointer;
+    border-radius: var(--radius-xs);
     color: var(--ink-2); font-size: 13px;
   }
   .icon-btn:hover { background: var(--surface-3); color: var(--ink-1); }
-  .dot { width: 6px; height: 6px; background: var(--ink-3); flex: 0 0 auto; }
+  .dot { width: 6px; height: 6px; background: var(--ink-3); flex: 0 0 auto; border-radius: var(--radius-xs); }
   .dot-on { background: var(--block); }
-  .metric { padding: 14px 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .metric { padding: 14px 16px; background: var(--surface); box-shadow: var(--shadow-card); border-radius: var(--radius-md); }
   .metric + .metric { box-shadow: var(--shadow-card); }
   /* .bar / .bar > i 由 ui-style.css 提供（含生长过渡） */
-  .app-shell {
+  .demo-split {
     display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: stretch;
   }
   .tab-panels { position: relative; min-height: 168px; }
   .tab-panels .fade-swap { position: absolute; inset: 0; padding: 14px 16px; }
   .tab-panels .fade-swap.is-visible { position: relative; }
   @media (max-width: 880px) {
-    .demo-grid, .app-shell, .grid-3 { grid-template-columns: 1fr; }
+    .demo-grid, .demo-split, .grid-3 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 
-<div class="page">
+<div class="app">
 
-  <!-- ══════════════════ HERO ══════════════════ -->
-  <header class="hero group">
-    <div class="cluster" style="gap:14px;">
+  <!-- ══════════════════ HEADER · HERO（滚动后收起为关键信息条） ══════════════════ -->
+  <header class="app-header hero group" data-collapse>
+    <div class="collapse-view">
+      <div class="cluster" style="gap:14px;">
+        <span class="head-block" style="font-size:11px;"></span>
+        <span class="kicker">SUNDESIGN · UI STYLE REFERENCE</span>
+        <span class="t-ghost cluster" style="gap:4px;">
+          <button class="btn btn-ghost" type="button">复制变量</button>
+          <button class="btn btn-soft" type="button">导出配置</button>
+        </span>
+      </div>
+      <h1 class="hero-title" style="margin-top:18px;">亮色 · 圆角 · 卡片<br />莫兰迪 UI 样式参考</h1>
+      <p class="hero-sub t-sub">
+        基于 Tailwind 思路的一套前端视觉基准：莫兰迪配色、圆角、卡片化，元素零描边、用阴影悬浮分层；
+        界面铺满全屏（header / content / footer），content 内部滚动、全局无滚动条；
+        文字按「重点 / 次要 / 可忽略」三级规划视线；状态切换一律丝滑过渡，禁止闪现。
+      </p>
+      <div class="cluster" style="margin-top:20px;gap:8px;">
+        <span class="chip chip-dark">Light only</span>
+        <span class="chip">Morandi</span>
+        <span class="chip">Rounded</span>
+        <span class="chip">Zero border</span>
+        <span class="chip">App shell</span>
+        <span class="chip">No scrollbar</span>
+      </div>
+      <div class="cluster" style="margin-top:16px;gap:10px;">
+        <span class="t-sub t-sm">作为 Skill 安装</span>
+        <span class="mono t-muted">npx skills add Sunleader1997/SunDesign</span>
+        <span class="t-muted t-xs">· 滚动页面，此头部自动收起为关键信息条</span>
+      </div>
+    </div>
+
+    <!-- 收起后的关键信息条：标题 + 安装命令 + hover 操作 -->
+    <div class="collapse-bar">
       <span class="head-block" style="font-size:11px;"></span>
-      <span class="kicker">SUNDESIGN · UI STYLE REFERENCE</span>
-      <span class="t-ghost cluster" style="gap:4px;">
-        <button class="btn btn-ghost" type="button">复制变量</button>
-        <button class="btn btn-line" type="button">导出配置</button>
-      </span>
-    </div>
-    <h1 class="hero-title" style="margin-top:18px;">亮色 · 直角 · 卡片<br />莫兰迪 UI 样式参考</h1>
-    <p class="hero-sub t-sub">
-      基于 Tailwind 思路的一套前端视觉基准：莫兰迪配色、直角、卡片化，用底部阴影划分区域；
-      文字按「重点 / 次要 / 可忽略」三级规划视线；状态切换一律丝滑过渡，禁止闪现。
-    </p>
-    <div class="cluster" style="margin-top:20px;gap:8px;">
-      <span class="chip chip-dark">Light only</span>
-      <span class="chip">Morandi</span>
-      <span class="chip">Radius 0</span>
-      <span class="chip">Bottom shadow</span>
-      <span class="chip">Hover reveal</span>
-    </div>
-    <div class="cluster" style="margin-top:16px;gap:10px;">
-      <span class="t-sub t-sm">作为 Skill 安装</span>
+      <div class="t-lead t-base">SunDesign · 亮色 · 圆角 · 卡片 · 莫兰迪 UI 样式参考</div>
       <span class="mono t-muted">npx skills add Sunleader1997/SunDesign</span>
+      <div class="cluster t-ghost" style="margin-left:auto;gap:4px;">
+        <button class="btn btn-ghost" type="button">复制变量</button>
+        <button class="btn btn-soft" type="button">导出配置</button>
+      </div>
     </div>
   </header>
+
+  <!-- ══════════════════ CONTENT · 内部滚动区 ══════════════════ -->
+  <main class="app-content">
+  <div class="page">
 
   <!-- ══════════════════ 1 · 色彩 ══════════════════ -->
   <section class="section">
@@ -117,12 +142,12 @@
 
     <div class="grid-3">
       <div class="swatch">
-        <div class="swatch-chip" style="background:#faf7f2;border:1px solid var(--line);"></div>
+        <div class="swatch-chip ring" style="background:#faf7f2;"></div>
         <div class="t-lead t-sm">--bg · #f1ede8</div>
         <div class="t-sub t-xs">页面底色</div>
       </div>
       <div class="swatch">
-        <div class="swatch-chip" style="background:#fbf9f6;border:1px solid var(--line);"></div>
+        <div class="swatch-chip ring" style="background:#fbf9f6;"></div>
         <div class="t-lead t-sm">--surface · #fbf9f6</div>
         <div class="t-sub t-xs">卡片表面</div>
       </div>
@@ -201,7 +226,7 @@
           <div class="sample-line">
             <div class="kicker">L3 · 可忽略（hover 此卡片）</div>
             <div class="t-ghost cluster" style="gap:8px;margin-top:4px;">
-              <button class="btn btn-line" type="button">查看详情</button>
+              <button class="btn btn-soft" type="button">查看详情</button>
               <button class="btn btn-ghost" type="button">重新运行</button>
               <span class="t-muted t-xs">ID · 9f3a-2e71</span>
             </div>
@@ -272,12 +297,11 @@
         </div>
       </div>
 
-      <div class="card group">
-        <div class="head-rule"></div>
-        <div class="head" style="padding-top:14px;">
+      <div class="card card-ruled group">
+        <div class="head" style="padding-top:18px;">
           <div class="head-title">
             <div class="t-lead t-base">通栏深色块</div>
-            <div class="t-sub t-sm">head-rule 变体</div>
+            <div class="t-sub t-sm">card-ruled 变体</div>
           </div>
           <button class="btn btn-primary t-ghost" style="margin-left:auto;" type="button">新建</button>
         </div>
@@ -306,7 +330,8 @@
       <b>头部深色块</b>：组件标题左侧固定放纵向深色矩形
       （<span class="mono">.head-block</span>），高度 2em（两倍相邻文字字高，约 27px），
       宽度取 0.6em，作为视觉引导锚点把视线拉向标题；
-      需要更强锚点时改用通栏 <span class="mono">.head-rule</span>。两种变体同用雾蓝主色，不引入其他彩色。
+      需要更强锚点时改用 <span class="mono">.card-ruled</span> —— 贴顶 4px 深色条用
+      <span class="mono">inset</span> 阴影绘制，自动贴合圆角。两种变体同用雾蓝主色，不引入其他彩色。
     </div>
   </section>
 
@@ -316,8 +341,8 @@
   <section class="section">
     <div class="section-head">
       <span class="section-bar"></span>
-      <h2 class="t-lead t-lg" style="margin:0;">4 · 相机四角 · 父子区域划分</h2>
-      <p class="t-sub t-sm" style="margin:0;">父组件内的子区域用直角取景框四角标记，不加边框、不加圆角。</p>
+      <h2 class="t-lead t-lg" style="margin:0;">4 · 相机角标 · 父子区域划分</h2>
+      <p class="t-sub t-sm" style="margin:0;">父组件内的子区域用圆角取景角标标记，零描边、弧线呼应圆角。</p>
       <span class="section-rule"></span>
     </div>
 
@@ -371,9 +396,10 @@
 
     <div class="doc-note" style="margin-top:14px;">
       <b>用法</b>：当父组件内部需要再分区、又不想叠加边框时，在子区域四角加
-      <span class="mono">12×12px / 1.5px</span> 直角括号（<span class="mono">.cam-frame</span>）；
-      需要强调嵌套层级用 <span class="mono">.cam-frame-strong</span>，深色底用 <span class="mono">.cam-frame-light</span>。
-      四角是「取景」语义，只在真正需要划分视觉区域时使用，避免满屏框线。
+      <span class="mono">12×12px</span> 圆角角标（<span class="mono">.cam-frame</span>，描边 1.5px、圆角弧线，
+      内缩 3px 呼应容器圆角）；需要强调嵌套层级用 <span class="mono">.cam-frame-strong</span>，
+      深色底用 <span class="mono">.cam-frame-light</span>。角标是「取景」语义，只在真正需要划分视觉区域时使用，
+      避免满屏框线；cam-frame 元素自身不要再占用 <span class="mono">::before / ::after</span>。
     </div>
   </section>
 
@@ -404,40 +430,50 @@
               <span class="item-mark"></span>
               <span class="dot"></span>
               <span class="t-lead t-base">design-system</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">2 小时前</span>
-              <span class="t-ghost mono" style="margin-left:10px;">v2.4.0</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">2 小时前</span>
+                <span class="t-ghost mono">v2.4.0</span>
+              </span>
             </button>
 
             <button class="list-item is-active group" type="button" aria-current="true">
               <span class="item-mark"></span>
               <span class="dot dot-on" style="background:var(--on-block);"></span>
               <span class="t-lead t-base">sundesign</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">刚刚</span>
-              <span class="t-ghost mono" style="margin-left:10px;">editing</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">刚刚</span>
+                <span class="t-ghost mono">editing</span>
+              </span>
             </button>
 
             <button class="list-item group" type="button">
               <span class="item-mark"></span>
               <span class="dot"></span>
               <span class="t-lead t-base">docs-site</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">昨天</span>
-              <span class="t-ghost mono" style="margin-left:10px;">v1.0.3</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">昨天</span>
+                <span class="t-ghost mono">v1.0.3</span>
+              </span>
             </button>
 
             <button class="list-item group" type="button">
               <span class="item-mark"></span>
               <span class="dot"></span>
               <span class="t-lead t-base">edge-proxy</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">3 天前</span>
-              <span class="t-ghost mono" style="margin-left:10px;">v0.9.1</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">3 天前</span>
+                <span class="t-ghost mono">v0.9.1</span>
+              </span>
             </button>
 
             <button class="list-item group" type="button">
               <span class="item-mark"></span>
               <span class="dot"></span>
               <span class="t-lead t-base">auth-gateway</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">上周</span>
-              <span class="t-ghost mono" style="margin-left:10px;">v3.1.0</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">上周</span>
+                <span class="t-ghost mono">v3.1.0</span>
+              </span>
             </button>
           </div>
         </div>
@@ -452,7 +488,7 @@
               <div class="t-sub t-sm">静止时界面保持干净</div>
             </div>
           </div>
-          <div class="card-body" style="padding:8px 0 10px;">
+          <div class="card-body" style="padding:8px 8px 10px;">
             <div class="row group">
               <span class="dot dot-on"></span>
               <div>
@@ -492,7 +528,10 @@
         <div class="doc-note">
           <b>状态规范</b>：列表项 hover → <span class="mono">--surface-2</span>；
           active → <span class="mono">--block</span> 深色背景 + 反白文字，且保留 hover 反馈（<span class="mono">#6c7b86</span>）；
-          条目间的分隔用 1px 发丝线，不出现在 active 条目边界上，避免闪线。
+          条目间的分隔用 1px 发丝线（两端内缩一个圆角，元素零描边），
+          不出现在 active 条目边界上，避免闪线。
+          右侧次要信息与隐藏信息放进 <span class="mono">.swap</span> 槽（叠放同一格、右对齐），
+          hover 时交叉替换，右缘始终对齐；数据行 hover 底为圆角块，容器左右留一个圆角级内边距。
         </div>
       </div>
     </div>
@@ -504,7 +543,8 @@
   <section class="section">
     <div class="section-head">
       <span class="section-bar"></span>
-      <h2 class="t-lead t-lg" style="margin:0;">6 · 表单 · 直角输入</h2>
+      <h2 class="t-lead t-lg" style="margin:0;">6 · 表单 · 阴影输入（零描边）</h2>
+      <p class="t-sub t-sm" style="margin:0;">输入框 / 下拉触发器 / 下拉浮层一律无 border：轻影 → 悬浮抬升 → 聚焦光环。</p>
       <span class="section-rule"></span>
     </div>
 
@@ -524,20 +564,67 @@
             <input class="input" type="text" placeholder="例如 api-gateway" />
             <span class="t-sub t-xs">仅小写字母、数字与连字符</span>
           </label>
-          <label class="field">
+          <div class="field">
             <span class="t-lead t-sm">环境</span>
-            <select class="input">
-              <option>production</option>
-              <option>staging</option>
-              <option>preview</option>
-            </select>
+            <div class="dropdown" data-dropdown>
+              <button class="input dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dropdown-value">production</span>
+              </button>
+              <div class="menu" role="listbox">
+                <button class="list-item is-active" type="button" role="option" data-value="production" aria-selected="true">
+                  <span class="item-mark"></span>
+                  <span class="t-lead t-sm dropdown-label">production</span>
+                </button>
+                <button class="list-item" type="button" role="option" data-value="staging">
+                  <span class="item-mark"></span>
+                  <span class="t-lead t-sm dropdown-label">staging</span>
+                </button>
+                <button class="list-item" type="button" role="option" data-value="preview">
+                  <span class="item-mark"></span>
+                  <span class="t-lead t-sm dropdown-label">preview</span>
+                </button>
+              </div>
+            </div>
             <span class="t-sub t-xs">生产环境需要二次确认</span>
-          </label>
+          </div>
         </div>
         <div class="cluster" style="gap:8px;margin-top:14px;">
           <button class="btn btn-primary" type="button">创建部署</button>
-          <button class="btn btn-line" type="button">保存草稿</button>
+          <button class="btn btn-soft" type="button">保存草稿</button>
           <button class="btn btn-ghost" type="button">取消</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:18px;padding-bottom:132px;">
+          <div>
+            <div class="t-lead t-sm" style="margin-bottom:8px;">自定义下拉 · .dropdown（默认展开态）</div>
+            <div class="dropdown is-open" data-dropdown>
+              <button class="input dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="true">
+                <span class="dropdown-value">production</span>
+              </button>
+              <div class="menu" role="listbox">
+                <button class="list-item is-active" type="button" role="option" data-value="production" aria-selected="true">
+                  <span class="item-mark"></span>
+                  <span class="t-lead t-sm dropdown-label">production</span>
+                  <span class="t-sub t-xs" style="margin-left:auto;">默认</span>
+                </button>
+                <button class="list-item" type="button" role="option" data-value="staging">
+                  <span class="item-mark"></span>
+                  <span class="t-lead t-sm dropdown-label">staging</span>
+                </button>
+                <button class="list-item" type="button" role="option" data-value="preview">
+                  <span class="item-mark"></span>
+                  <span class="t-lead t-sm dropdown-label">preview</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="doc-note" style="margin-top:26px;">
+            <b>禁用原生 select</b>：其弹层由系统绘制（macOS 为系统样式），不受规范约束 ——
+            一律用 <span class="mono">.dropdown</span> 自绘：<span class="mono">.input</span> 触发器 +
+            <span class="mono">.menu</span> 面板（<span class="mono">--shadow-pop</span>）；
+            点击开合、点选回填并切换 active、外部点击 / ESC / Tab 关闭、方向键移动焦点，
+            面板淡入淡出禁止闪现。阴影三层：静止轻影 → 悬浮抬升 → 聚焦光环。
+          </div>
         </div>
       </div>
     </div>
@@ -554,7 +641,7 @@
       <span class="section-rule"></span>
     </div>
 
-    <div class="app-shell">
+    <div class="demo-split">
       <!-- 侧栏 -->
       <aside class="card">
         <div class="head">
@@ -596,7 +683,7 @@
           </div>
           <div class="cluster t-ghost" style="margin-left:auto;gap:6px;">
             <button class="btn btn-ghost" type="button">对比</button>
-            <button class="btn btn-line" type="button">导出</button>
+            <button class="btn btn-soft" type="button">导出</button>
           </div>
         </div>
 
@@ -651,14 +738,14 @@
             </div>
 
             <div class="fade-swap is-hidden" data-panel="notes">
-              <div class="cam-frame group" style="padding:14px 14px;">
+              <div class="cam-frame group" style="padding:14px 14px;border-radius:var(--radius-xs);">
                 <div class="t-lead t-sm">本周关注</div>
                 <div class="t-sub t-sm" style="margin-top:6px;">
                   缓存命中率连续三日高于 90%，下季度可评估下调副本数；
                   边缘节点 P95 仍有 18ms 优化空间。
                 </div>
                 <div class="t-ghost cluster" style="margin-top:10px;gap:6px;">
-                  <button class="btn btn-line" type="button">编辑备注</button>
+                  <button class="btn btn-soft" type="button">编辑备注</button>
                   <span class="t-muted t-xs">最后编辑 · 2 天前</span>
                 </div>
               </div>
@@ -693,26 +780,34 @@
             <button class="list-item is-active group" type="button" aria-current="true">
               <span class="item-mark"></span>
               <span class="t-lead t-sm">node-cn-north-1</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">健康</span>
-              <span class="t-ghost mono" style="margin-left:10px;">8c / 32G</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">健康</span>
+                <span class="t-ghost mono">8c / 32G</span>
+              </span>
             </button>
             <button class="list-item group" type="button">
               <span class="item-mark"></span>
               <span class="t-lead t-sm">node-cn-north-2</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">健康</span>
-              <span class="t-ghost mono" style="margin-left:10px;">8c / 32G</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">健康</span>
+                <span class="t-ghost mono">8c / 32G</span>
+              </span>
             </button>
             <button class="list-item group" type="button">
               <span class="item-mark"></span>
               <span class="t-lead t-sm">node-cn-east-1</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">健康</span>
-              <span class="t-ghost mono" style="margin-left:10px;">16c / 64G</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">健康</span>
+                <span class="t-ghost mono">16c / 64G</span>
+              </span>
             </button>
             <button class="list-item group" type="button">
               <span class="item-mark"></span>
               <span class="t-lead t-sm">node-ap-south-1</span>
-              <span class="t-sub t-sm" style="margin-left:auto;">降级</span>
-              <span class="t-ghost mono" style="margin-left:10px;">4c / 16G</span>
+              <span class="swap">
+                <span class="t-sub t-sm swap-out">降级</span>
+                <span class="t-ghost mono">4c / 16G</span>
+              </span>
             </button>
           </div>
         </div>
@@ -750,9 +845,9 @@
       </div>
       <div class="card-body">
         <div class="cluster" style="gap:8px;">
-          <button class="btn btn-line" type="button" data-modal-open="modal-confirm">确认弹窗</button>
+          <button class="btn btn-soft" type="button" data-modal-open="modal-confirm">确认弹窗</button>
           <button class="btn btn-danger" type="button" data-modal-open="modal-danger">错误弹窗</button>
-          <button class="btn btn-line" type="button" data-modal-open="modal-warn">警告弹窗</button>
+          <button class="btn btn-soft" type="button" data-modal-open="modal-warn">警告弹窗</button>
         </div>
         <div class="grid-2" style="margin-top:16px;">
           <div class="nest cam-frame">
@@ -810,7 +905,7 @@
           <div class="alert-title t-base">磁盘使用率超过阈值</div>
           <div class="t-sub t-sm">node-cn-north-2 数据盘已达 87%，预计 4 天后写满，建议清理归档日志。</div>
           <div class="cluster t-ghost" style="gap:6px;margin-top:8px;">
-            <button class="btn btn-line" type="button">清理建议</button>
+            <button class="btn btn-soft" type="button">清理建议</button>
             <button class="btn btn-ghost" type="button">忽略</button>
           </div>
         </div>
@@ -883,26 +978,37 @@
       </div>
       <div class="card-body">
         <div class="grid-2">
-          <div class="cam-frame" style="padding:14px;">
+          <div class="cam-frame" style="padding:14px;border-radius:var(--radius-xs);">
             <div class="t-lead t-sm">✓ 推荐</div>
             <ul class="t-sub t-sm" style="margin:10px 0 0;padding-left:18px;line-height:2;">
               <li>只做亮色，莫兰迪灰调一条轴</li>
-              <li>所有转角 <span class="mono">border-radius: 0</span></li>
-              <li>卡片用底部阴影分层，不堆边框</li>
+              <li>统一圆角（<span class="mono">6 / 10 / 14 / 20</span> 四档）</li>
+              <li>零描边：轻影 → 悬浮抬升 → 聚焦光环</li>
+              <li>卡片用底部阴影分层，浮层用 <span class="mono">shadow-pop</span></li>
+              <li>铺满全屏：header / content / footer，content 内部滚动</li>
+              <li>header 滚动后收起为关键信息条，回顶展开（丝滑过渡）</li>
+              <li>全局隐藏滚动条（滚轮 / 触控滚动保留）</li>
+              <li>下拉用 <span class="mono">.dropdown</span> 自绘，禁用原生 select</li>
               <li>标题左侧 <span class="mono">head-block</span> 引导视线</li>
               <li>重点加粗黑体 / 次要浅色 / 忽略 hover 才现</li>
+              <li>次要信息与隐藏信息放进 <span class="mono">.swap</span>，hover 交叉替换（右缘对齐）</li>
               <li>active 深色背景，且仍有 hover 反馈</li>
               <li>状态切换走 opacity 过渡，时长 180–240ms</li>
               <li>错误/警告用语义色 + 矢量图标高亮警示</li>
               <li>弹窗遮罩淡入、对话框缩放渐入</li>
             </ul>
           </div>
-          <div class="cam-frame" style="padding:14px;--corner:var(--ink-3);">
+          <div class="cam-frame" style="padding:14px;border-radius:var(--radius-xs);--corner:var(--ink-3);">
             <div class="t-lead t-sm" style="color:var(--ink-2);">✗ 禁止</div>
             <ul class="t-sub t-sm" style="margin:10px 0 0;padding-left:18px;line-height:2;">
               <li>深色模式 / 渐变背景 / 装饰性彩色</li>
-              <li>圆角、胶囊按钮、椭圆标签</li>
+              <li>胶囊按钮、正圆标签等过度圆角</li>
+              <li>元素描边：input / 按钮 / 浮层 / 卡片一律不加 border</li>
               <li>四面等权的重边框或外发光</li>
+              <li>页面级长滚动条 / 双滚动条</li>
+              <li>滚动收起高度跳变 / 交叉淡入淡出闪现</li>
+              <li>原生 select：弹层走系统样式（macOS），不受规范约束</li>
+              <li>隐藏信息直接追加在次要信息之后（右缘错位）</li>
               <li>全文字加粗，或全文字浅色</li>
               <li>次要操作常驻占位，界面吵闹</li>
               <li>display: none/block 直切导致闪现</li>
@@ -915,12 +1021,16 @@
     </div>
   </section>
 
-  <footer class="cluster" style="margin-top:32px;gap:12px;justify-content:space-between;">
+  </div>
+  </main>
+
+  <!-- ══════════════════ FOOTER ══════════════════ -->
+  <footer class="app-footer">
     <div class="cluster" style="gap:10px;">
       <span class="head-block-sm"></span>
-      <span class="t-sub t-sm">SunDesign · 亮色莫兰迪直角卡片参考</span>
+      <span class="t-sub t-sm">SunDesign · 亮色莫兰迪圆角卡片参考</span>
     </div>
-    <span class="mono t-muted">radius 0 · shadow downward · reveal on hover</span>
+    <span class="mono t-muted">rounded · shadow lift · zero border · no scrollbar</span>
   </footer>
 
 </div>

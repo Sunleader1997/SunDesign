@@ -5,6 +5,10 @@
    2) 列表切换：[data-switch] 列表内点击 .list-item 平滑移交 active
    3) 弹窗：[data-modal-open] 打开 / [data-modal-close] 关闭，
       遮罩淡入 + 对话框缩放渐入，禁止闪现
+   4) 顶部收起：.app-header[data-collapse] 滚动后收起为 .collapse-bar 关键条，
+      回顶展开；高度实测 px 丝滑过渡，禁止跳变
+   5) 自定义下拉：[data-dropdown] 触发器开合 .menu，点选回填，
+      外部点击 / ESC / Tab 关闭，方向键移动焦点
    数值用法：
      <span class="num" data-count="98.6" data-decimals="1">98.6</span>%
      <div class="bar"><i data-value="62" style="width:62%"></i></div>
@@ -177,13 +181,34 @@
      ------------------------------------------------------------------ */
   var openStack = [];
   var lastFocus = null;
+  var lockedRegions = [];
+
+  /* 锁滚动：body + app 布局的内部滚动区（.app-content）一并锁住 */
+  function lockScroll() {
+    document.body.style.overflow = 'hidden';
+    lockedRegions = Array.prototype.slice.call(
+      document.querySelectorAll('.app-content')
+    );
+    lockedRegions.forEach(function (el) {
+      el.__fxOverflow = el.style.overflow;
+      el.style.overflow = 'hidden';
+    });
+  }
+
+  function unlockScroll() {
+    document.body.style.overflow = '';
+    lockedRegions.forEach(function (el) {
+      el.style.overflow = el.__fxOverflow || '';
+    });
+    lockedRegions = [];
+  }
 
   function openModal(id) {
     var modal = document.getElementById(id);
     if (!modal || modal.classList.contains('is-open')) return;
     if (!openStack.length) {
       lastFocus = document.activeElement;
-      document.body.style.overflow = 'hidden'; /* 锁滚动 */
+      lockScroll();
     }
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
@@ -201,7 +226,7 @@
     modal.setAttribute('aria-hidden', 'true');
     openStack = openStack.filter(function (m) { return m !== modal; });
     if (!openStack.length) {
-      document.body.style.overflow = '';
+      unlockScroll();
       if (lastFocus && lastFocus.focus) lastFocus.focus();
       lastFocus = null;
     }
@@ -237,6 +262,198 @@
   }
 
   /* ------------------------------------------------------------------
+     自定义下拉：[data-dropdown] —— .dropdown-trigger 开合 .menu，
+     点选 .list-item 即切换 active 并回填 .dropdown-value；
+     外部点击 / ESC / Tab 关闭，方向键移动焦点，Enter 走按钮原生 click。
+     原生 select 的弹层由系统绘制（macOS 为系统样式），不受规范约束，故统一自绘。
+     ------------------------------------------------------------------ */
+  function bindDropdown(root) {
+    var dropdowns = root.querySelectorAll('[data-dropdown]');
+    Array.prototype.forEach.call(dropdowns, function (dd) {
+      if (dd.__fxDropdownBound) return;
+      dd.__fxDropdownBound = true;
+
+      var trigger = dd.querySelector('.dropdown-trigger');
+      var menu = dd.querySelector('.menu');
+      if (!trigger || !menu) return;
+
+      var valueEl = trigger.querySelector('.dropdown-value');
+      var options = Array.prototype.slice.call(menu.querySelectorAll('.list-item'));
+
+      function isOpen() {
+        return dd.classList.contains('is-open');
+      }
+
+      function syncAria() {
+        trigger.setAttribute('aria-expanded', isOpen() ? 'true' : 'false');
+      }
+
+      function open() {
+        /* 同时只展开一个下拉 */
+        Array.prototype.forEach.call(
+          document.querySelectorAll('[data-dropdown].is-open'),
+          function (other) {
+            if (other === dd) return;
+            other.classList.remove('is-open');
+            var t = other.querySelector('.dropdown-trigger');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          }
+        );
+        dd.classList.add('is-open');
+        syncAria();
+      }
+
+      function close(refocus) {
+        dd.classList.remove('is-open');
+        syncAria();
+        if (refocus) trigger.focus();
+      }
+
+      function select(opt) {
+        options.forEach(function (o) {
+          var on = o === opt;
+          o.classList.toggle('is-active', on);
+          o.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        if (valueEl) {
+          var label = opt.querySelector('.dropdown-label') || opt;
+          valueEl.textContent = label.textContent.replace(/\s+/g, ' ').trim();
+        }
+        dd.setAttribute('data-value', opt.getAttribute('data-value') || '');
+        close(true);
+      }
+
+      trigger.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (isOpen()) close(false);
+        else open();
+      });
+
+      options.forEach(function (opt) {
+        opt.addEventListener('click', function (e) {
+          e.preventDefault();
+          select(opt);
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (isOpen() && !dd.contains(e.target)) close(false);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!isOpen()) return;
+        if (e.key === 'Escape') {
+          close(true);
+          return;
+        }
+        if (e.key === 'Tab') {
+          close(false);
+          return;
+        }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        var idx = options.indexOf(document.activeElement);
+        if (idx === -1) {
+          /* 焦点还在触发器：从当前选中项起步 */
+          idx = options.indexOf(menu.querySelector('.list-item.is-active'));
+          if (idx === -1) idx = e.key === 'ArrowDown' ? -1 : options.length;
+        }
+        var next = e.key === 'ArrowDown' ? idx + 1 : idx - 1;
+        next = Math.max(0, Math.min(options.length - 1, next));
+        if (options[next]) options[next].focus();
+      });
+
+      syncAria(); /* 初始同步（默认展开态也正确） */
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     顶部收起：[data-collapse] 容器（通常 .app-header）滚动后收起为
+     .collapse-bar 关键信息条，回顶展开。
+     触发源：同 .app 内的 .app-content（没有则 window），滚出 16px 即收起。
+     高度用实测 px 过渡（auto → px 不可插值，先钉住再过渡），禁止跳变。
+     ------------------------------------------------------------------ */
+  var COLLAPSE_THRESHOLD = 16;
+
+  function bindCollapse(root) {
+    var headers = root.querySelectorAll('[data-collapse]');
+    Array.prototype.forEach.call(headers, function (header) {
+      if (header.__fxCollapseBound) return;
+      header.__fxCollapseBound = true;
+
+      var view = header.querySelector('.collapse-view');
+      var bar = header.querySelector('.collapse-bar');
+      if (!view || !bar) return;
+
+      var app = header.closest ? header.closest('.app') : null;
+      var scroller = (app && app.querySelector('.app-content')) || window;
+      var collapsed = false;
+
+      function measure(el) {
+        return el.offsetHeight; /* .collapse-bar 仅 top/left/right 定位，高度=内容 */
+      }
+
+      function apply(animate) {
+        var target = collapsed ? measure(bar) : measure(view);
+        if (!animate) {
+          header.style.transition = 'none';
+          header.style.height = target + 'px';
+          void header.offsetHeight; /* 强制回流，立即生效 */
+          header.style.transition = '';
+          return;
+        }
+        if (!header.style.height) {
+          /* auto 不可插值：先把当前高度钉成 px，再过渡到目标 */
+          header.style.height = measure(view) + 'px';
+          void header.offsetHeight;
+        }
+        header.style.height = target + 'px';
+      }
+
+      function check(animate) {
+        var y = scroller === window
+          ? (window.pageYOffset || document.documentElement.scrollTop || 0)
+          : scroller.scrollTop;
+        var next = y > COLLAPSE_THRESHOLD;
+        if (next === collapsed) return;
+        collapsed = next;
+        header.classList.toggle('is-collapsed', collapsed);
+        apply(animate);
+      }
+
+      /* 滚动用 rAF 节流，保证顺滑 */
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          check(true);
+        });
+      }
+
+      if (scroller === window) {
+        window.addEventListener('scroll', onScroll, { passive: true });
+      } else {
+        scroller.addEventListener('scroll', onScroll, { passive: true });
+      }
+
+      /* 视口变化时重测（不播动画），防止钉住的高度过期 */
+      window.addEventListener('resize', function () {
+        apply(false);
+      });
+
+      /* 展开动画结束后回归 auto，容内容高度变化 */
+      header.addEventListener('transitionend', function (e) {
+        if (e.target !== header || e.propertyName !== 'height') return;
+        if (!collapsed) header.style.height = '';
+      });
+
+      check(false); /* 初始同步（含刷新后恢复滚动位置的场景） */
+    });
+  }
+
+  /* ------------------------------------------------------------------
      矢量图标：与所在父元素高度一致（1:1 方形）
      .icon 带 contain: size，不参与父元素尺寸计算，故无循环依赖
      ------------------------------------------------------------------ */
@@ -266,6 +483,8 @@
     watch(document);
     bindList(document);
     bindModal(document);
+    bindDropdown(document);
+    bindCollapse(document);
     fitIcons(document);
   }
 
